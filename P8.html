@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<meta name="darkreader-lock">
+<title>P8 — Résoudre un problème de proportionnalité</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  /* --- dominante du module Problèmes (orange) --- */
+  --primary:#ea580c;--primary2:#fb923c;--primary-clair:#ffedd5;
+  --bg:#fff7ed;--cote:#9a3412;
+  /* --- palette pédagogique constante (identique aux autres modules) --- */
+  --bleu:#1a73e8;--bleu-clair:#e8f0fe;
+  --orange:#ea580c;--orange-clair:#ffedd5;
+  --vert:#16a34a;--vert-clair:#f0fdf4;
+  --violet:#7c3aed;--violet-clair:#f5f3ff;
+  --gris:#94a3b8;
+  --teal:#0d9488;--teal-clair:#f0fdfa;
+  --card:#fff;--texte:#1e293b;--border:#e2e8f0;
+  --fig-bleu:#1d4ed8;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px 16px 40px;color:var(--texte);}
+header{display:flex;justify-content:center;margin-bottom:22px;}
+.header-row{display:flex;align-items:center;gap:14px;max-width:680px;width:100%;}
+.badge-code{display:inline-flex;align-items:center;justify-content:center;min-width:48px;height:48px;padding:0 6px;border-radius:12px;border:2.5px solid var(--primary);background:var(--primary-clair);font-family:'Baloo 2',cursive;font-size:1.3rem;font-weight:800;color:var(--primary);flex-shrink:0;}
+.tache-label{font-family:'Baloo 2',cursive;font-size:1.05rem;font-weight:800;color:var(--primary);line-height:1.3;}
+.progress-bar-wrap{width:100%;max-width:680px;background:var(--primary-clair);border-radius:99px;height:10px;margin-bottom:18px;overflow:hidden;}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--primary),var(--primary2));border-radius:99px;transition:width .5s ease;}
+.steps-indicator{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;justify-content:center;}
+.step-dot{width:34px;height:34px;border-radius:50%;background:var(--primary-clair);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;color:var(--primary2);transition:all .4s;border:2px solid transparent;cursor:pointer;user-select:none;}
+.step-dot:hover{border-color:var(--primary2);}
+.step-dot.active{background:var(--primary);color:#fff;border-color:var(--primary);transform:scale(1.15);box-shadow:0 0 0 4px var(--primary-clair);}
+.step-dot.done{background:var(--vert);color:#fff;border-color:var(--vert);}
+.card{background:var(--card);border-radius:20px;padding:26px 24px;max-width:680px;width:100%;min-height:360px;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 4px 24px rgba(154,52,18,.10);position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--primary),var(--primary2));border-radius:20px 20px 0 0;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn .4s ease both;}
+@keyframes pop{0%{transform:scale(.8);opacity:0}70%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .45s ease both;}
+.step-title{font-family:'Baloo 2',cursive;font-size:1.15rem;font-weight:800;color:var(--cote);text-align:center;line-height:1.3;}
+.step-text{font-size:.97rem;line-height:1.7;text-align:left;max-width:580px;width:100%;}
+.pourquoi{background:var(--teal-clair);border-left:4px solid var(--teal);border-radius:10px;padding:12px 15px;font-size:.92rem;font-weight:600;color:#134e4a;line-height:1.6;max-width:580px;width:100%;}
+.pq-lead{font-family:'Baloo 2',cursive;font-weight:800;color:var(--teal);}
+.info{border-radius:12px;padding:12px 16px;font-weight:600;font-size:.92rem;line-height:1.6;max-width:580px;width:100%;text-align:left;}
+.info.vert{background:var(--vert-clair);border-left:4px solid var(--vert);color:#14532d;}
+.info.bleu{background:var(--bleu-clair);border-left:4px solid var(--bleu);color:#1e3a5f;}
+.info.violet{background:var(--violet-clair);border-left:4px solid var(--violet);color:#4c1d95;}
+.info.orange{background:var(--orange-clair);border-left:4px solid var(--orange);color:#7c2d12;}
+.liste-simple{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;max-width:580px;width:100%;text-align:left;font-size:.97rem;line-height:1.55;}
+.exemple-bloc{border:1.5px solid #e0e7ff;background:#f8faff;border-radius:16px;padding:14px 16px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;max-width:580px;width:100%;}
+figure{text-align:center;width:100%;margin:0;}
+svg{max-width:100%;height:auto;overflow:visible;}
+figcaption{font-size:.85rem;color:var(--gris);margin-top:1px;line-height:1.3;}
+.cle{color:var(--cote);font-weight:700;}
+.btn-anim{border:2px solid var(--violet);background:var(--violet-clair);color:var(--violet);font-family:'Baloo 2',cursive;font-size:.95rem;font-weight:700;border-radius:10px;padding:9px 20px;cursor:pointer;transition:all .2s;}
+.btn-anim:hover{background:var(--violet);color:#fff;}
+.recap-list{display:flex;flex-direction:column;gap:12px;width:100%;max-width:580px;}
+.recap-item{display:flex;gap:12px;align-items:flex-start;background:#f8faff;border-radius:12px;padding:11px 16px;border-left:4px solid transparent;text-align:left;font-size:.92rem;line-height:1.55;}
+.recap-num{min-width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Baloo 2',cursive;font-weight:800;font-size:.9rem;color:#fff;flex-shrink:0;}
+.nav{display:flex;align-items:center;justify-content:space-between;max-width:680px;width:100%;margin-top:20px;gap:12px;}
+.btn-nav{font-family:'Baloo 2',cursive;font-weight:700;font-size:1rem;border:none;border-radius:12px;padding:11px 22px;cursor:pointer;transition:all .25s;}
+.btn-prev{background:var(--primary-clair);color:var(--primary);}
+.btn-prev:hover{background:var(--primary);color:#fff;}
+.btn-prev:disabled{opacity:.35;cursor:default;}
+.btn-next{background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;}
+.btn-next:hover{opacity:.9;}
+.step-counter{font-family:'Baloo 2',cursive;font-weight:700;color:var(--primary);font-size:.95rem;white-space:nowrap;}
+
+/* ---- propre aux capsules Problèmes : cas, énoncé ---- */
+.cas-bloc{display:flex;flex-direction:column;gap:6px;align-items:center;max-width:580px;width:100%;}
+.cas-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
+.cas-pill{font-family:'Baloo 2',cursive;font-weight:700;font-size:.85rem;border:2px solid var(--primary);background:#fff;color:var(--primary);border-radius:99px;padding:4px 12px;cursor:pointer;transition:all .2s;}
+.cas-pill:hover{background:var(--primary-clair);}
+.cas-pill.on{background:var(--primary);color:#fff;}
+.enonce{background:#fff;border:1.5px solid #fed7aa;border-left:4px solid var(--primary);border-radius:10px;padding:10px 14px;font-weight:600;font-size:.97rem;line-height:1.9;max-width:580px;width:100%;text-align:left;}
+.n{color:var(--fig-bleu);font-weight:800;}
+.quest{color:var(--violet);font-weight:800;}
+.fig-zone{width:100%;display:flex;align-items:center;justify-content:center;}
+.fig-vide{color:var(--gris);font-size:.9rem;text-align:center;}
+.zone-txt{display:flex;flex-direction:column;gap:10px;align-items:center;width:100%;min-height:90px;}
+
+/* ---- propre à la proportionnalité : mêmes couleurs que les exercices WIMS (P7a, P8x) ----
+   grandeur 1 = vert #009E73 (en-tête) / #A9DDCB (valeurs) ; grandeur 2 = bleu #56B4E9 / #C4E3F6 */
+.mk{border-radius:5px;padding:1px 6px;transition:background .3s,border-color .3s;border-bottom:2px solid transparent;}
+.mk.g{background:#A9DDCB;color:#053b2b;}
+.mk.b{background:#C4E3F6;color:#0b3550;}
+.mk.x{background:#f1f5f9;color:#64748b;border-bottom:2px dashed #94a3b8;}
+.chips{display:flex;flex-direction:column;gap:8px;align-items:stretch;width:100%;max-width:440px;}
+.chip{display:flex;align-items:center;gap:10px;border-radius:8px;padding:7px 12px;font-weight:700;font-size:.92rem;}
+.chip b{font-family:'Baloo 2',cursive;font-weight:800;border-radius:6px;padding:1px 9px;white-space:nowrap;font-size:.85rem;}
+.chip.g{background:#E3F4EE;border:1.5px dashed #009E73;color:#053b2b;} .chip.g b{background:#009E73;color:#04241b;}
+.chip.b{background:#E6F3FC;border:1.5px dashed #56B4E9;color:#0b3550;} .chip.b b{background:#56B4E9;color:#0b3550;}
+.chip.x{background:#f8fafc;border:1.5px dashed #94a3b8;color:#64748b;} .chip.x b{background:#cbd5e1;color:#475569;}
+
+.gris{color:#7b8794;font-size:.9rem;}
+.definition{background:#eef2ff;border-left:4px solid #4f46e5;border-radius:10px;padding:12px 16px;font-size:.92rem;font-weight:600;line-height:1.6;color:#312e81;max-width:580px;width:100%;text-align:left;}
+.def-lead{font-family:'Baloo 2',cursive;font-weight:800;color:#4f46e5;display:block;margin-bottom:4px;}
+.gabs{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+.gab{font-family:'Baloo 2',cursive;font-weight:800;font-size:1rem;border-radius:8px;padding:4px 14px;}
+.gab.g{background:#E3F4EE;border:1.5px solid #009E73;color:#053b2b;}
+.gab.b{background:#E6F3FC;border:1.5px solid #56B4E9;color:#0b3550;}
+
+.chips{max-width:480px;}
+.chip2{display:flex;align-items:center;gap:12px;}
+.clab{width:96px;text-align:right;font-size:.78rem;color:#94a3b8;font-weight:700;flex-shrink:0;}
+.cframe{flex:1;border-radius:7px;padding:8px 12px;font-family:'Baloo 2',cursive;font-weight:800;font-size:.95rem;text-align:center;display:flex;align-items:center;justify-content:center;}
+.cframe.g{background:#009E73;color:#04241b;}
+.cframe.b{background:#56B4E9;color:#0b3550;}
+.cframe.x{background:#e2e8f0;color:#475569;}
+.calc{border-collapse:collapse;text-align:center;font-weight:700;font-size:.97rem;}
+.calc td{padding:2px 5px;}
+.calc td.op{font-weight:800;}
+.calc tr.ar td{font-size:.85rem;color:#555;padding:0;}
+.bigpop{transform-box:fill-box;transform-origin:center;animation:bigpop .8s ease both;}
+@keyframes bigpop{0%{transform:scale(.5);opacity:0}55%{transform:scale(1.6);opacity:1}100%{transform:scale(1)}}
+.qline{font-weight:800;color:var(--violet);text-align:center;font-size:.97rem;}
+.strike2{animation-delay:.8s;}
+.svgpop{transform-box:fill-box;transform-origin:center;animation:pop .5s ease both;}
+.svgpop.late{animation-delay:.4s;}
+@keyframes draw{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
+.draw,.strike{animation:draw .6s ease both;}
+.strike{animation-delay:.3s;}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-row">
+    <div class="badge-code">P8</div>
+    <div class="tache-label">Résoudre un problème de proportionnalité</div>
+  </div>
+</header>
+<div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+<div class="steps-indicator" id="stepsIndicator"></div>
+<div class="card" id="card"></div>
+<div class="nav">
+  <button class="btn-nav btn-prev" id="btnPrev">← Retour</button>
+  <span class="step-counter" id="counter"></span>
+  <button class="btn-nav btn-next" id="btnNext">Suivant →</button>
+</div>
+
+<script>
+/* Convention des figures (identique aux exercices WIMS P7a, P8x) :
+   grandeur 1 = ligne VERTE, grandeur 2 = ligne BLEUE, première colonne plus
+   foncée = noms des grandeurs, flèches ↕ entre les deux valeurs d'une même
+   colonne (= une même situation), « ? » en pointillé de la couleur de la grandeur.
+   Un cas se déroule en « temps » : st=0 énoncé (en noir), puis un temps par bouton ▶
+   (voir frames). Dès qu'on identifie les grandeurs, l'énoncé est surligné. */
+const VIOLET='#7c3aed', GREV='#057a59', BLEV='#1b7fb8', LAB='#3a4650', ROUGE='#dc2626', ORANGEC='#c2410c';
+const f1=x=>(+x).toFixed(1);
+const HALO=' paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round"';
+const FONT='font-family="Baloo 2,Nunito,sans-serif" font-weight="800"';
+
+function arrowHead(tx,ty,ang,s,col,cls){
+  const dx=Math.cos(ang), dy=Math.sin(ang), bx=tx-dx*s, by=ty-dy*s, px=-dy, py=dx;
+  return '<polygon'+(cls?' class="'+cls+'"':'')+' points="'+f1(tx)+','+f1(ty)+' '+f1(bx+px*s*.55)+','+f1(by+py*s*.55)+' '+f1(bx-px*s*.55)+','+f1(by-py*s*.55)+'" fill="'+col+'"/>';
+}
+/* texte sur 1 ou 2 lignes (coupé à l'espace le plus proche du milieu) */
+function txt(cx,cy,s,fs,col,w){
+  const mots=s.split(' ');
+  let l1=s,l2='';
+  if(mots.length>1 && s.length*fs*.56>w){
+    let best=1,bd=1e9;
+    for(let k=1;k<mots.length;k++){const d=Math.abs(mots.slice(0,k).join(' ').length-mots.slice(k).join(' ').length);if(d<bd){bd=d;best=k;}}
+    l1=mots.slice(0,best).join(' '); l2=mots.slice(best).join(' ');
+  }
+  const a=FONT+' text-anchor="middle" font-size="'+fs+'" fill="'+col+'"';
+  return l2 ? '<text x="'+f1(cx)+'" y="'+f1(cy-fs*.25)+'" '+a+'>'+l1+'</text><text x="'+f1(cx)+'" y="'+f1(cy+fs*.85)+'" '+a+'>'+l2+'</text>'
+            : '<text x="'+f1(cx)+'" y="'+f1(cy+fs*.35)+'" '+a+'>'+l1+'</text>';
+}
+
+/* ---------- le tableau de proportionnalité (hauteur et largeur constantes) ----------
+   d.g, d.b : noms des grandeurs ; d.cols : [[valeur G, valeur B, 'calc'?], …] (null = « ? »)
+   d.sol : {j,r,v} la case inconnue et sa valeur (révélée si o.ans)
+   o.show : indices des colonnes visibles (défaut : toutes) ; o.ring : colonnes entourées
+   o.arrows : [{a,b,t,bt,top,bot}] flèches de coefficient de la colonne a vers la colonne b,
+              t = coefficient du haut (grandeur 1), bt = celui du bas (grandeur 2),
+              bot : 'ok' (affiché) | 'q' (avec « ? ») | 'ko' (avec « ? » barré en rouge)
+   prev : options de l'image précédente → seuls les éléments nouveaux s'animent */
+function tab(d,o,prev){
+  o=o||{};
+  const cols=d.cols, n=cols.length;
+  const show=o.show||cols.map((_,j)=>j);
+  const M=(o.flat||window.NOARROWS)?10:40;
+  const HW=104, CW=84, G=5, RH=36, AR=28;
+  const W=HW+G+n*(CW+G)+4;
+  const yG=M, yAr=M+RH, yB=M+RH+AR, H=M+2*RH+AR+M;
+  const A=(prev!==null&&prev!==undefined);
+  const pshow=A?(prev.show||cols.map((_,j)=>j)):[];
+  let s='';
+  s+='<g class="hdr" data-hdr="g"><rect x="0" y="'+yG+'" width="'+HW+'" height="'+RH+'" rx="7" fill="#009E73"/>'+txt(HW/2,yG+RH/2,d.g,12.5,'#04241b',HW-10)+'</g>';
+  s+='<g class="hdr" data-hdr="b"><rect x="0" y="'+yB+'" width="'+HW+'" height="'+RH+'" rx="7" fill="#56B4E9"/>'+txt(HW/2,yB+RH/2,d.b,12.5,'#0b3550',HW-10)+'</g>';
+  const pos={};
+  show.forEach((j,p)=>{
+    const c=cols[j], x=HW+G+p*(CW+G), m=x+CW/2; pos[j]=m;
+    const isNew=A&&!pshow.includes(j);
+    s+='<g'+(isNew?' class="svgpop"':'')+'>';
+    [[c[0],yG,'#A9DDCB','#053b2b','#009E73',GREV,0],[c[1],yB,'#C4E3F6','#0b3550','#56B4E9',BLEV,1]].forEach(([v,y,fill,col,line,dark,r])=>{
+      if(v===null){
+        const hit=[[d.sol,o.ans,A&&prev.ans],[d.sol2,o.ans2,A&&prev.ans2]].find(h=>h[1]&&h[0]&&h[0].j===j&&h[0].r===r);
+        if(hit){
+          const nw=A&&!hit[2];
+          s+='<g'+(nw?' data-rev="1"':'')+'><rect x="'+x+'" y="'+y+'" width="'+CW+'" height="'+RH+'" rx="7" fill="'+fill+'" stroke="'+dark+'" stroke-width="3"/>'+txt(m,y+RH/2,hit[0].v,14,col,CW-8)+'</g>';
+        } else {
+          s+='<rect x="'+x+'" y="'+y+'" width="'+CW+'" height="'+RH+'" rx="7" fill="#fff" stroke="'+line+'" stroke-width="2.4" stroke-dasharray="5 3"/>'+
+             '<text x="'+f1(m)+'" y="'+f1(y+RH/2+7)+'" text-anchor="middle" '+FONT+' font-size="21" fill="'+dark+'">?</text>';
+        }
+      } else {
+        s+='<rect x="'+x+'" y="'+y+'" width="'+CW+'" height="'+RH+'" rx="7" fill="'+fill+'"'+(c[2]==='calc'?' stroke="'+dark+'" stroke-width="2"':'')+'/>'+txt(m,y+RH/2,v,14,col,CW-8);
+      }
+    });
+    const y1=yAr+4, y2=yAr+AR-4;
+    s+='<line x1="'+f1(m)+'" y1="'+(y1+3)+'" x2="'+f1(m)+'" y2="'+(y2-3)+'" stroke="'+LAB+'" stroke-width="1.8" stroke-linecap="round"/>'+
+       arrowHead(m,y1,-Math.PI/2,6,LAB)+arrowHead(m,y2,Math.PI/2,6,LAB);
+    s+='</g>';
+  });
+  /* colonnes entourées */
+  (o.ring||[]).forEach(j=>{
+    if(pos[j]===undefined) return;
+    s+='<rect x="'+f1(pos[j]-CW/2-3)+'" y="'+(yG-3)+'" width="'+(CW+6)+'" height="'+(2*RH+AR+6)+'" rx="9" fill="none" stroke="#ea580c" stroke-width="2.2" stroke-dasharray="6 3"/>';
+  });
+  /* flèches de coefficient */
+  (window.NOARROWS?[]:(o.arrows||[])).forEach((ar,i)=>{
+    if(pos[ar.a]===undefined||pos[ar.b]===undefined) return;
+    const pa=A&&prev.arrows&&prev.arrows[i]||{};
+    const x0=pos[ar.a], x1=pos[ar.b], xm=(x0+x1)/2;
+    if(ar.top){
+      const nw=A&&!pa.top, yt=yG-4;
+      s+='<path'+(nw?' class="draw"':'')+' pathLength="1" d="M'+f1(x0)+','+yt+' Q'+f1(xm)+','+(yt-36)+' '+f1(x1)+','+yt+'" fill="none" stroke="'+GREV+'" stroke-width="2.3" stroke-linecap="round"/>'+
+         arrowHead(x1,yt,Math.atan2(36,x1-xm),9,GREV,nw?'svgpop late':'')+
+         '<text class="'+(nw?'svgpop late':'')+'" x="'+f1(xm)+'" y="'+(yt-15)+'" text-anchor="middle" '+FONT+' font-size="16" fill="'+GREV+'"'+HALO+'>'+ar.t+'</text>';
+    }
+    if(ar.bot){
+      const nw=A&&pa.bot!==ar.bot, yb=yB+RH+4, ko=ar.bot==='ko', okm=ar.bot==='ok', qm=ar.bot==='q';
+      s+='<path'+(nw&&!pa.bot?' class="draw"':'')+' pathLength="1" d="M'+f1(x0)+','+yb+' Q'+f1(xm)+','+(yb+36)+' '+f1(x1)+','+yb+'" fill="none" stroke="'+BLEV+'" stroke-width="2.3" stroke-linecap="round"/>'+
+         arrowHead(x1,yb,Math.atan2(-36,x1-xm),9,BLEV,nw&&!pa.bot?'svgpop late':'');
+      s+='<text class="'+(nw&&okm?'bigpop':nw?'svgpop late':'')+'" x="'+f1(xm)+'" y="'+(yb+(okm?26:23))+'" text-anchor="middle" '+FONT+' font-size="'+(okm?21:16)+'" fill="'+BLEV+'"'+HALO+'>'+ar.bt+'</text>';
+      if(qm){
+        s+='<text class="'+(nw?'svgpop late':'')+'" x="'+f1(xm)+'" y="'+(yb+31)+'" text-anchor="middle" '+FONT+' font-size="38" fill="'+VIOLET+'" opacity=".6">?</text>';
+      }
+      if(ko){
+        s+='<path class="'+(nw?'strike':'')+'" pathLength="1" d="M'+f1(xm-17)+','+(yb+8)+' L'+f1(xm+17)+','+(yb+30)+'" stroke="'+ROUGE+'" stroke-width="4" stroke-linecap="round" fill="none"/>'+
+           '<path class="'+(nw?'strike strike2':'')+'" pathLength="1" d="M'+f1(xm+17)+','+(yb+8)+' L'+f1(xm-17)+','+(yb+30)+'" stroke="'+ROUGE+'" stroke-width="4" stroke-linecap="round" fill="none"/>';
+      }
+    }
+  });
+  return '<svg viewBox="0 0 '+W+' '+H+'" width="'+Math.round(W*1.15)+'" role="img" aria-label="tableau à deux lignes : une ligne par grandeur">'+s+'</svg>';
+}
+
+/* ========================== LES PAGES ================================== */
+/* énoncé : liste de morceaux ; un morceau {t, k:'g'|'b'|'x'} est surligné quand hl=true */
+function enon(parts,hl){
+  return parts.map(p=> typeof p==='string' ? p
+    : '<span class="'+(hl?'mk '+p.k:'mk')+'">'+p.t+'</span>').join('');
+}
+const H=(t,k)=>({t,k});
+const GAB=(cls,t)=>[cls,t];
+const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+const chipsOf=d=>[['g','Grandeur 1',cap(d.g)],['b','Grandeur 2',cap(d.b)]];
+function calcCells(l,r){
+  const m=l.match(/^(.*?) ([×:+−]) (.*)$/);
+  if(!m) return [{v:l},{o:'='},{v:r}];
+  if(m[2]==='×'||m[2]===':') return [{v:m[1]},{o:m[2]+' '+m[3]},{o:'='},{v:r}];
+  return [{v:m[1]},{o:m[2]},{v:m[3]},{o:'='},{v:r}];
+}
+/* calculs « à la P8x » : valeurs dans des cases colorées, opérateurs en dehors, ↕ sous chaque valeur */
+function calcTable(c){
+  const row=(k,cells)=>'<tr>'+cells.map(x=>x.v!==undefined?'<td><span class="mk '+k+'">'+x.v+'</span></td>':'<td class="op">'+x.o+'</td>').join('')+'</tr>';
+  const g=calcCells(c.g[0],c.g[1]);
+  let r='<table class="calc fade-in">'+row('g',g);
+  if(c.b){
+    r+='<tr class="ar">'+g.map(x=>x.v!==undefined?'<td>↕</td>':'<td></td>').join('')+'</tr>'+row('b',calcCells(c.b[0],c.b[1]));
+  }
+  return r+'</table>';
+}
+
+window.NOARROWS=true;
+const ID={btn:'▶ Identifier les grandeurs',chips:true};
+
+const STEPS=[
+
+/* ---------- 0. pourquoi ---------- */
+{ titre:"💡 Un même problème, plusieurs chemins",
+  html:()=>`
+  <div class="pourquoi fade-in">
+    <span class="pq-lead">🤔 Pourquoi ?</span>
+    Dans la vie, on connaît souvent le prix, la durée ou la quantité pour <span class="cle">une seule situation</span>
+    et on veut les trouver pour <span class="cle">une autre</span> : 10 balles au lieu de 4, une recette pour 10 personnes
+    au lieu de 4… Il existe plusieurs chemins pour y arriver. Savoir <span class="cle">pourquoi</span> chacun marche
+    permet de choisir le plus simple, et de ne pas se tromper.
+  </div>
+  <p class="step-text fade-in">Quand deux grandeurs sont proportionnelles, on range les valeurs dans un tableau, puis on <span class="cle">passe d'une colonne à une autre</span>. On verra quatre façons de le faire :</p>
+  <ul class="liste-simple fade-in">
+    <li>par <span class="cle">multiplication ou division</span> ;</li>
+    <li>par <span class="cle">addition ou soustraction</span> ;</li>
+    <li>par une méthode <span class="cle">mixte</span> ;</li>
+    <li>par le <span class="cle">passage à l'unité</span>.</li>
+  </ul>
+  <div class="exemple-bloc fade-in"><figure>${tab({g:'nombre de balles',b:'prix (en €)',cols:[['4 balles','10 €'],['10 balles',null]]},{})}<figcaption>4 balles coûtent 10 € : combien coûtent 10 balles ?</figcaption></figure></div>`
+},
+
+/* ---------- 1. multiplication / division ---------- */
+{ titre:"✏️ Par multiplication ou division",
+  intro:`Si l'on passe d'une quantité à une autre en <span class="cle">multipliant</span> ou en <span class="cle">divisant</span> par un nombre, on fait la même opération sur l'autre grandeur : 3 fois plus de balles, c'est 3 fois plus cher.`,
+  hFig:150, hTxt:215,
+  cas:[
+   { pill:"Les balles de tennis",
+     parts:["Un magasin vend ",H("4 balles",'g')," de tennis pour ",H("10 €",'b'),". ",H("Combien coûtent",'b')," ",H("12 balles",'g')," ?"],
+     d:{g:'nombre de balles',b:'prix (en €)',cols:[['4 balles','10 €'],['12 balles',null]],sol:{j:1,r:1,v:'30 €'}},
+     frames:[
+       ID,
+       {btn:'▶ Représenter le problème',tab:{}},
+       {btn:'▶ Passer d\'une colonne à l\'autre',tab:{arrows:[{a:0,b:1,t:'× 3',bt:'× 3',top:true}]}},
+       {btn:'▶ Calculer le prix',tab:{ans:true,arrows:[{a:0,b:1,t:'× 3',bt:'× 3',top:true,bot:'ok'}]},
+        calc:{g:['4 balles × 3','12 balles'],b:['10 € × 3','30 €']},tone:'vert',
+        txt:'12 balles coûtent 30 €.'}
+     ] },
+   { pill:"La recette",
+     parts:["Pour ",H("6 personnes",'g'),", une recette demande ",H("300 g",'b')," de farine. ",H("Quelle masse de farine",'b')," faut-il pour ",H("2 personnes",'g')," ?"],
+     d:{g:'nombre de personnes',b:'masse de farine (en g)',cols:[['6 personnes','300 g'],['2 personnes',null]],sol:{j:1,r:1,v:'100 g'}},
+     frames:[
+       ID,
+       {btn:'▶ Représenter le problème',tab:{}},
+       {btn:'▶ Passer d\'une colonne à l\'autre',tab:{arrows:[{a:0,b:1,t:': 3',bt:': 3',top:true}]}},
+       {btn:'▶ Calculer la masse de farine',tab:{ans:true,arrows:[{a:0,b:1,t:': 3',bt:': 3',top:true,bot:'ok'}]},
+        calc:{g:['6 personnes : 3','2 personnes'],b:['300 g : 3','100 g']},tone:'vert',
+        txt:'Il faut 100 g de farine.'}
+     ] }
+  ]
+},
+
+/* ---------- 2. addition / soustraction ---------- */
+{ titre:"✏️ Par addition ou soustraction",
+  intro:`Si une quantité est la <span class="cle">somme</span> (ou la <span class="cle">différence</span>) de quantités qu'on connaît déjà, alors la valeur de l'autre grandeur est aussi la somme (ou la différence) des valeurs connues.`,
+  hFig:150, hTxt:215,
+  cas:[
+   { pill:"Les balles de tennis",
+     parts:["Un magasin vend ",H("4 balles",'g')," pour ",H("10 €",'b')," et ",H("8 balles",'g')," pour ",H("20 €",'b'),". ",H("Combien coûtent",'b')," ",H("12 balles",'g')," ?"],
+     d:{g:'nombre de balles',b:'prix (en €)',cols:[['4 balles','10 €'],['8 balles','20 €'],['12 balles',null]],sol:{j:2,r:1,v:'30 €'}},
+     frames:[
+       ID,
+       {btn:'▶ Représenter le problème',tab:{}},
+       {btn:'▶ Chercher le lien entre les colonnes',tab:{ring:[0,1]},calc:{g:['4 balles + 8 balles','12 balles']}},
+       {btn:'▶ Calculer le prix',tab:{ring:[0,1],ans:true},
+        calc:{g:['4 balles + 8 balles','12 balles'],b:['10 € + 20 €','30 €']},tone:'vert',
+        txt:'12 balles coûtent 30 €.'}
+     ] },
+   { pill:"Les macarons",
+     parts:["Un pâtissier vend ",H("6 macarons",'g')," pour ",H("9 €",'b')," et ",H("2 macarons",'g')," pour ",H("3 €",'b'),". ",H("Combien coûtent",'b')," ",H("4 macarons",'g')," ?"],
+     d:{g:'nombre de macarons',b:'prix (en €)',cols:[['6 macarons','9 €'],['2 macarons','3 €'],['4 macarons',null]],sol:{j:2,r:1,v:'6 €'}},
+     frames:[
+       ID,
+       {btn:'▶ Représenter le problème',tab:{}},
+       {btn:'▶ Chercher le lien entre les colonnes',tab:{ring:[0,1]},calc:{g:['6 macarons − 2 macarons','4 macarons']}},
+       {btn:'▶ Calculer le prix',tab:{ring:[0,1],ans:true},
+        calc:{g:['6 macarons − 2 macarons','4 macarons'],b:['9 € − 3 €','6 €']},tone:'vert',
+        txt:'4 macarons coûtent 6 €.'}
+     ] }
+  ]
+},
+
+/* ---------- 3. méthode mixte ---------- */
+{ titre:"✏️ Par une méthode mixte",
+  intro:`Parfois, un seul calcul ne suffit pas. On fabrique d'abord des <span class="cle">colonnes utiles</span> en multipliant ou en divisant, puis on les <span class="cle">additionne</span> pour obtenir la quantité cherchée.`,
+  hFig:150, hTxt:215,
+  cas:[
+   { pill:"Les cahiers",
+     parts:["Un magasin vend ",H("4 cahiers",'g')," pour ",H("10 €",'b'),". ",H("Combien coûtent",'b')," ",H("10 cahiers",'g')," ?"],
+     d:{g:'nombre de cahiers',b:'prix (en €)',cols:[['2 cahiers','5 €','calc'],['4 cahiers','10 €'],['8 cahiers','20 €','calc'],['10 cahiers',null]],sol:{j:3,r:1,v:'25 €'}},
+     frames:[
+       ID,
+       {btn:'▶ Représenter le problème',tab:{show:[1,3]}},
+       {btn:'▶ Fabriquer une colonne (× 2)',tab:{show:[1,2,3],arrows:[{a:1,b:2,t:'× 2',bt:'× 2',top:true,bot:'ok'}]},
+        calc:{g:['4 cahiers × 2','8 cahiers'],b:['10 € × 2','20 €']}},
+       {btn:'▶ Fabriquer une autre colonne (: 2)',tab:{show:[0,1,2,3],arrows:[{a:1,b:2,t:'× 2',bt:'× 2',top:true,bot:'ok'},{a:1,b:0,t:': 2',bt:': 2',top:true,bot:'ok'}]},
+        calc:{g:['4 cahiers : 2','2 cahiers'],b:['10 € : 2','5 €']}},
+       {btn:'▶ Additionner les colonnes',tab:{show:[0,1,2,3],ring:[0,2],ans:true,arrows:[{a:1,b:2,t:'× 2',bt:'× 2',top:true,bot:'ok'},{a:1,b:0,t:': 2',bt:': 2',top:true,bot:'ok'}]},
+        calc:{g:['8 cahiers + 2 cahiers','10 cahiers'],b:['20 € + 5 €','25 €']},tone:'vert',
+        txt:'10 cahiers coûtent 25 €.'}
+     ] },
+   { pill:"La voiture",
+     parts:["Une voiture roule à vitesse constante : elle parcourt ",H("90 km",'b')," en ",H("1 h",'g'),". ",H("Quelle distance",'b')," parcourt-elle en ",H("3,5 h",'g')," ?"],
+     d:{g:'durée (en h)',b:'distance (en km)',cols:[['0,5 h','45 km','calc'],['1 h','90 km'],['3 h','270 km','calc'],['3,5 h',null]],sol:{j:3,r:1,v:'315 km'}},
+     frames:[
+       ID,
+       {btn:'▶ Représenter le problème',tab:{show:[1,3]}},
+       {btn:'▶ Fabriquer une colonne (× 3)',tab:{show:[1,2,3],arrows:[{a:1,b:2,t:'× 3',bt:'× 3',top:true,bot:'ok'}]},
+        calc:{g:['1 h × 3','3 h'],b:['90 km × 3','270 km']}},
+       {btn:'▶ Fabriquer une autre colonne (: 2)',tab:{show:[0,1,2,3],arrows:[{a:1,b:2,t:'× 3',bt:'× 3',top:true,bot:'ok'},{a:1,b:0,t:': 2',bt:': 2',top:true,bot:'ok'}]},
+        calc:{g:['1 h : 2','0,5 h'],b:['90 km : 2','45 km']}},
+       {btn:'▶ Additionner les colonnes',tab:{show:[0,1,2,3],ring:[0,2],ans:true,arrows:[{a:1,b:2,t:'× 3',bt:'× 3',top:true,bot:'ok'},{a:1,b:0,t:': 2',bt:': 2',top:true,bot:'ok'}]},
+        calc:{g:['3 h + 0,5 h','3,5 h'],b:['270 km + 45 km','315 km']},tone:'vert',
+        txt:'Elle parcourt 315 km.'}
+     ] }
+  ]
+},
+
+/* ---------- 4. passage à l'unité ---------- */
+{ titre:"✏️ Par passage à l'unité",
+  intro:`On cherche d'abord la valeur pour <span class="cle">1</span> (1 balle, 1 personne…) en partageant en parts égales. Puis, comme 10 balles, c'est 10 fois 1 balle, on <span class="cle">multiplie</span> pour trouver la valeur cherchée.`,
+  hFig:150, hTxt:215,
+  cas:[
+   { pill:"Les balles de tennis",
+     parts:["Un magasin vend ",H("4 balles",'g')," de tennis pour ",H("10 €",'b'),". ",H("Combien coûtent",'b')," ",H("10 balles",'g')," ?"],
+     d:{g:'nombre de balles',b:'prix (en €)',cols:[['4 balles','10 €'],['1 balle',null,'calc'],['10 balles',null]],sol:{j:2,r:1,v:'25 €'},sol2:{j:1,r:1,v:'2,50 €'}},
+     frames:[
+       ID,
+       {btn:'▶ Représenter le problème',tab:{show:[0,2]}},
+       {btn:'▶ Ajouter la colonne « pour 1 balle »',tab:{show:[0,1,2]},q:'On cherche le prix d\'une seule balle.'},
+       {btn:'▶ Calculer le prix d\'une balle',tab:{show:[0,1,2],ans2:true},calc:{g:['4 balles : 4','1 balle'],b:['10 € : 4','2,50 €']}},
+       {btn:'▶ Chercher comment atteindre 10 balles',tab:{show:[0,1,2],ans2:true},q:'On cherche maintenant comment passer de 1 balle à 10 balles.'},
+       {btn:'▶ Calculer le prix de 10 balles',tab:{show:[0,1,2],ans2:true,ans:true},calc:{g:['1 balle × 10','10 balles'],b:['2,50 € × 10','25 €']},tone:'vert',txt:'10 balles coûtent 25 €.'}
+     ] },
+   { pill:"La recette",
+     parts:["Pour ",H("6 personnes",'g'),", une recette demande ",H("300 g",'b')," de farine. ",H("Quelle masse de farine",'b')," faut-il pour ",H("7 personnes",'g')," ?"],
+     d:{g:'nombre de personnes',b:'masse de farine (en g)',cols:[['6 personnes','300 g'],['1 personne',null,'calc'],['7 personnes',null]],sol:{j:2,r:1,v:'350 g'},sol2:{j:1,r:1,v:'50 g'}},
+     frames:[
+       ID,
+       {btn:'▶ Représenter le problème',tab:{show:[0,2]}},
+       {btn:'▶ Ajouter la colonne « pour 1 personne »',tab:{show:[0,1,2]},q:'On cherche la masse de farine pour 1 seule personne.'},
+       {btn:'▶ Calculer la masse pour 1 personne',tab:{show:[0,1,2],ans2:true},calc:{g:['6 personnes : 6','1 personne'],b:['300 g : 6','50 g']}},
+       {btn:'▶ Chercher comment atteindre 7 personnes',tab:{show:[0,1,2],ans2:true},q:'On cherche maintenant comment passer de 1 personne à 7 personnes.'},
+       {btn:'▶ Calculer la masse pour 7 personnes',tab:{show:[0,1,2],ans2:true,ans:true},calc:{g:['1 personne × 7','7 personnes'],b:['50 g × 7','350 g']},tone:'vert',txt:'Il faut 350 g de farine pour 7 personnes.'}
+     ] }
+  ]
+},
+
+/* ---------- bilan ---------- */
+{ titre:"🏆 Ce qu'il faut retenir",
+  html:()=>`
+  <div class="recap-list">
+    <div class="recap-item fade-in" style="border-left-color:#009E73">
+      <div class="recap-num" style="background:#009E73">1</div>
+      <div><span class="cle">Multiplication ou division</span> : si une grandeur est multipliée (ou divisée) par un nombre, l'autre l'est par le même nombre.</div>
+    </div>
+    <div class="recap-item fade-in" style="border-left-color:#56B4E9;animation-delay:.08s">
+      <div class="recap-num" style="background:#56B4E9">2</div>
+      <div><span class="cle">Addition ou soustraction</span> : si une quantité est la somme (ou la différence) de deux autres, il en est de même pour l'autre grandeur.</div>
+    </div>
+    <div class="recap-item fade-in" style="border-left-color:var(--primary);animation-delay:.16s">
+      <div class="recap-num" style="background:var(--primary)">3</div>
+      <div><span class="cle">Méthode mixte</span> : on utilise la méthode par multiplication ou division <b>et</b> la méthode par addition ou soustraction.</div>
+    </div>
+    <div class="recap-item fade-in" style="border-left-color:var(--violet);animation-delay:.24s">
+      <div class="recap-num" style="background:var(--violet)">4</div>
+      <div><span class="cle">Passage à l'unité</span> : on cherche la valeur pour 1, puis on multiplie.</div>
+    </div>
+  </div>
+  <div class="info orange fade-in">Ces méthodes marchent toutes grâce à la proportionnalité : <b>les deux grandeurs évoluent dans les mêmes proportions</b>. On choisit la plus simple selon les nombres.</div>`
+}
+];
+const N=STEPS.length;
+
+/* ========================== MOTEUR ===================================== */
+let i=0, cas=0, st=0, anim=false, flightFrom=null;
+const card=document.getElementById('card'),
+      progressBar=document.getElementById('progressBar'),
+      stepsIndicator=document.getElementById('stepsIndicator'),
+      btnPrev=document.getElementById('btnPrev'),
+      btnNext=document.getElementById('btnNext'),
+      counter=document.getElementById('counter');
+
+/* les cadres des grandeurs « volent » vers la première colonne du tableau */
+function flight(old){
+  old.forEach(o=>{
+    const g=card.querySelector('.hdr[data-hdr="'+o.k+'"]'); if(!g) return;
+    const tr=g.querySelector('rect').getBoundingClientRect();
+    g.style.visibility='hidden';
+    const el=document.createElement('div');
+    el.className='cframe fly '+o.k; el.textContent=o.t;
+    Object.assign(el.style,{position:'fixed',left:o.r.left+'px',top:o.r.top+'px',width:o.r.width+'px',height:o.r.height+'px',margin:0,zIndex:50,pointerEvents:'none'});
+    document.body.appendChild(el);
+    const a=el.animate([{left:o.r.left+'px',top:o.r.top+'px',width:o.r.width+'px',height:o.r.height+'px',fontSize:'.95rem'},
+                        {left:tr.left+'px',top:tr.top+'px',width:tr.width+'px',height:tr.height+'px',fontSize:(12.5*tr.width/104)+'px'}],
+                       {duration:700,easing:'ease-in-out',fill:'forwards'});
+    a.onfinish=()=>{ g.style.visibility='visible'; el.remove(); };
+  });
+}
+/* le résultat du calcul « voyage » jusqu'à la case du tableau qu'il complète */
+function flightRes(){
+  const g=card.querySelector('[data-rev]'); if(!g) return;
+  const spans=card.querySelectorAll('.calc .mk.b'); if(!spans.length) return;
+  const src=spans[spans.length-1], sr=src.getBoundingClientRect(), tr=g.querySelector('rect').getBoundingClientRect();
+  g.style.visibility='hidden';
+  const el=document.createElement('div');
+  el.className='mk b'; el.textContent=src.textContent;
+  Object.assign(el.style,{position:'fixed',left:sr.left+'px',top:sr.top+'px',width:sr.width+'px',height:sr.height+'px',margin:0,zIndex:50,pointerEvents:'none',display:'flex',alignItems:'center',justifyContent:'center',whiteSpace:'nowrap',fontWeight:'800',boxSizing:'border-box'});
+  document.body.appendChild(el);
+  const fs0=getComputedStyle(src).fontSize;
+  const a=el.animate([{left:sr.left+'px',top:sr.top+'px',width:sr.width+'px',height:sr.height+'px',fontSize:fs0},
+                      {left:tr.left+'px',top:tr.top+'px',width:tr.width+'px',height:tr.height+'px',fontSize:(14*tr.width/84)+'px'}],
+                     {duration:900,delay:250,easing:'ease-in-out',fill:'both'});
+  a.onfinish=()=>{ g.style.visibility='visible'; el.remove(); };
+}
+function goTo(k){ i=k; cas=0; st=0; anim=false; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+const framesOf=(s,c)=>c.frames||s.frames(c);
+
+function figure(s,c,frs){
+  if(st===0) return '<p class="fig-vide">Les grandeurs apparaîtront ici.</p>';
+  const fr=frs[st-1], prevFr=frs[st-2];
+  const cls=(anim&&(!prevFr||!!prevFr.chips!==!!fr.chips))?'fade-in':'';
+  if(fr.chips) return '<div class="chips '+cls+'">'+(c.chips||chipsOf(c.d)).map(([k,l,t])=>'<div class="chip2"><span class="clab">'+l+'</span><div class="cframe '+k+'" data-k="'+k+'">'+t+'</div></div>').join('')+'</div>';
+  const prevTab=(anim&&prevFr&&prevFr.tab)?prevFr.tab:null;
+  return '<figure class="'+cls+'">'+tab(c.d,fr.tab,prevTab)+'</figure>';
+}
+
+function pageCas(s){
+  const c=s.cas[cas], last=s.cas.length-1, frs=framesOf(s,c);
+  let pills='<div class="cas-bloc"><div class="cas-row">';
+  s.cas.forEach((x,k)=>{ pills+='<button class="cas-pill'+(k===cas?' on':'')+'" data-k="'+k+'">'+x.pill+'</button>'; });
+  pills+='</div></div>';
+  const fin = st>=frs.length;
+  const lab = fin ? '▶ Fin' : frs[st].btn;
+  const fr = st>=1 ? frs[st-1] : null;
+  let low='';
+  if(fr){
+    if(fr.q) low+='<p class="qline fade-in">'+fr.q+'</p>';
+    if(fr.calc) low+=calcTable(fr.calc);
+    if(fr.gab) low+='<div class="gabs fade-in">'+fr.gab.map(([k,t])=>'<span class="gab '+k+'">'+t+'</span>').join('')+'</div>';
+    if(fr.txt) low+='<div class="info '+(fr.tone||'bleu')+' fade-in">'+fr.txt+'</div>';
+  }
+  return '<p class="step-text fade-in">'+s.intro+'</p>'+(s.def||'')+pills+
+    '<div class="enonce">'+enon(c.parts, st>=1)+'</div>'+
+    '<button class="btn-anim fade-in" id="btns"'+(fin?' style="visibility:hidden" disabled':'')+'>'+lab+'</button>'+
+    '<div class="fig-zone" style="min-height:'+s.hFig+'px">'+figure(s,c,frs)+'</div>'+
+    '<div class="zone-txt" style="min-height:'+(s.hTxt||0)+'px">'+low+'</div>';
+}
+
+function render(){
+  const s=STEPS[i];
+  card.innerHTML='<div class="step-title pop">'+s.titre+'</div>'+(s.cas?pageCas(s):s.html());
+  const bs=document.getElementById('btns');
+  if(bs) bs.addEventListener('click',()=>{
+    const frs=framesOf(s,s.cas[cas]);
+    if(st<frs.length){
+      if(st>=1&&frs[st-1].chips&&frs[st].tab) flightFrom=[...card.querySelectorAll('.cframe')].map(e=>({k:e.dataset.k,r:e.getBoundingClientRect(),t:e.textContent}));
+      st++; anim=true; }
+    else if(cas<s.cas.length-1){ cas++; st=0; anim=false; }
+    else { cas=0; st=0; anim=false; }
+    render();
+  });
+  card.querySelectorAll('.cas-pill').forEach(b=>b.addEventListener('click',()=>{
+    cas=+b.dataset.k; st=0; anim=false; render();
+  }));
+  anim=false;
+  if(flightFrom){ flight(flightFrom); flightFrom=null; }
+  flightRes();
+  progressBar.style.width=(i/(N-1)*100)+'%';
+  stepsIndicator.innerHTML='';
+  for(let k=0;k<N;k++){
+    const d=document.createElement('div');
+    d.className='step-dot'+(k===i?' active':k<i?' done':'');
+    d.textContent=k<i?'✓':k+1;
+    d.addEventListener('click',()=>goTo(k));
+    stepsIndicator.appendChild(d);
+  }
+  counter.textContent='Page '+(i+1)+' / '+N;
+  btnPrev.disabled=(i===0);
+  btnNext.textContent=i===N-1?'🔁 Recommencer':'Suivant →';
+}
+btnPrev.addEventListener('click',()=>{ if(i>0) goTo(i-1); });
+btnNext.addEventListener('click',()=>{ goTo(i===N-1?0:i+1); });
+render();
+</script>
+</body>
+</html>
