@@ -86,7 +86,7 @@ figcaption{font-size:.85rem;color:var(--gris);margin-top:1px;line-height:1.3;}
 
 /* ---- propre à la proportionnalité : mêmes couleurs que les exercices WIMS (P7a, P8x) ----
    grandeur 1 = vert #009E73 (en-tête) / #A9DDCB (valeurs) ; grandeur 2 = bleu #56B4E9 / #C4E3F6 */
-.mk{border-radius:5px;padding:1px 6px;transition:background .3s,border-color .3s;border-bottom:2px solid transparent;}
+.mk{white-space:nowrap;border-radius:5px;padding:1px 6px;transition:background .3s,border-color .3s;border-bottom:2px solid transparent;}
 .mk.g{background:#A9DDCB;color:#053b2b;}
 .mk.b{background:#C4E3F6;color:#0b3550;}
 .mk.x{background:#f1f5f9;color:#64748b;border-bottom:2px dashed #94a3b8;}
@@ -198,7 +198,7 @@ function tab(d,o,prev){
   show.forEach((j,p)=>{
     const c=cols[j], x=HW+G+p*(CW+G), m=x+CW/2; pos[j]=m;
     const isNew=A&&!pshow.includes(j);
-    s+='<g'+(isNew?' class="svgpop"':'')+'>';
+    s+='<g class="colg'+(isNew?' svgpop':'')+'">';
     [[c[0],yG,'#A9DDCB','#053b2b','#009E73',GREV,0],[c[1],yB,'#C4E3F6','#0b3550','#56B4E9',BLEV,1]].forEach(([v,y,fill,col,line,dark,r])=>{
       if(v===null){
         const hit=[[d.sol,o.ans,A&&prev.ans],[d.sol2,o.ans2,A&&prev.ans2]].find(h=>h[1]&&h[0]&&h[0].j===j&&h[0].r===r);
@@ -206,11 +206,11 @@ function tab(d,o,prev){
           const nw=A&&!hit[2];
           s+='<g'+(nw?' data-rev="1"':'')+'><rect x="'+x+'" y="'+y+'" width="'+CW+'" height="'+RH+'" rx="7" fill="'+fill+'" stroke="'+dark+'" stroke-width="3"/>'+txt(m,y+RH/2,hit[0].v,14,col,CW-8)+'</g>';
         } else {
-          s+='<rect x="'+x+'" y="'+y+'" width="'+CW+'" height="'+RH+'" rx="7" fill="#fff" stroke="'+line+'" stroke-width="2.4" stroke-dasharray="5 3"/>'+
-             '<text x="'+f1(m)+'" y="'+f1(y+RH/2+7)+'" text-anchor="middle" '+FONT+' font-size="21" fill="'+dark+'">?</text>';
+          s+='<g class="uq" data-uq="'+j+','+r+'"><rect x="'+x+'" y="'+y+'" width="'+CW+'" height="'+RH+'" rx="7" fill="#fff" stroke="'+line+'" stroke-width="2.4" stroke-dasharray="5 3"/>'+
+             '<text x="'+f1(m)+'" y="'+f1(y+RH/2+7)+'" text-anchor="middle" '+FONT+' font-size="21" fill="'+dark+'">?</text></g>';
         }
       } else {
-        s+='<rect x="'+x+'" y="'+y+'" width="'+CW+'" height="'+RH+'" rx="7" fill="'+fill+'"'+(c[2]==='calc'?' stroke="'+dark+'" stroke-width="2"':'')+'/>'+txt(m,y+RH/2,v,14,col,CW-8);
+        s+='<rect data-cell="'+j+','+r+'" x="'+x+'" y="'+y+'" width="'+CW+'" height="'+RH+'" rx="7" fill="'+fill+'"'+(c[2]==='calc'?' stroke="'+dark+'" stroke-width="2"':'')+'/><g class="cv">'+txt(m,y+RH/2,v,14,col,CW-8)+'</g>';
       }
     });
     const y1=yAr+4, y2=yAr+AR-4;
@@ -401,7 +401,7 @@ function flight(old){
     const tr=g.querySelector('rect').getBoundingClientRect();
     g.style.visibility='hidden';
     const el=document.createElement('div');
-    el.className='cframe fly '+o.k; el.textContent=o.t;
+    el.className='cframe fly fly2 '+o.k; el.textContent=o.t;
     Object.assign(el.style,{position:'fixed',left:o.r.left+'px',top:o.r.top+'px',width:o.r.width+'px',height:o.r.height+'px',margin:0,zIndex:50,pointerEvents:'none'});
     document.body.appendChild(el);
     const a=el.animate([{left:o.r.left+'px',top:o.r.top+'px',width:o.r.width+'px',height:o.r.height+'px',fontSize:'.95rem'},
@@ -425,6 +425,61 @@ function flightRes(){
                       {left:tr.left+'px',top:tr.top+'px',width:tr.width+'px',height:tr.height+'px',fontSize:(14*tr.width/84)+'px'}],
                      {duration:900,delay:250,easing:'ease-in-out',fill:'both'});
   a.onfinish=()=>{ g.style.visibility='visible'; el.remove(); };
+}
+let animId=0;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function flyClone(text,cls,fr,to,fs0,fs1){
+  const el=document.createElement('div');
+  el.className='fly2 '+cls; el.textContent=text;
+  Object.assign(el.style,{position:'fixed',left:fr.left+'px',top:fr.top+'px',width:fr.width+'px',height:fr.height+'px',margin:0,zIndex:50,pointerEvents:'none',display:'flex',alignItems:'center',justifyContent:'center',whiteSpace:'nowrap',fontWeight:'800',boxSizing:'border-box'});
+  document.body.appendChild(el);
+  const a=el.animate([{left:fr.left+'px',top:fr.top+'px',width:fr.width+'px',height:fr.height+'px',fontSize:fs0},
+                      {left:to.left+'px',top:to.top+'px',width:to.width+'px',height:to.height+'px',fontSize:fs1}],
+                     {duration:700,easing:'ease-in-out',fill:'forwards'});
+  return a.finished.then(()=>el,()=>el);
+}
+/* « Représenter le problème » : les grandeurs rétrécissent (voir flight), les cases vides apparaissent,
+   puis les données surlignées de l'énoncé se dédoublent et glissent, chacune son tour, jusqu'à leur case */
+async function runRepr(d,hadFlight){
+  const my=animId;
+  const svg=card.querySelector('.fig-zone svg'); if(!svg) return;
+  const cols=[...svg.querySelectorAll('.colg')];
+  cols.forEach(g=>{g.style.opacity='0';});
+  const cvs=[...svg.querySelectorAll('.cv')]; cvs.forEach(g=>{g.style.visibility='hidden';});
+  const uqs=[...svg.querySelectorAll('.uq')]; uqs.forEach(g=>{g.style.visibility='hidden';});
+  await sleep(hadFlight?950:150); if(my!==animId) return;
+  cols.forEach(g=>{g.style.transition='opacity .5s'; g.style.opacity='1';});
+  await sleep(800); if(my!==animId) return;
+  const used=new Set();
+  for(const sp of [...card.querySelectorAll('.enonce .mk.g, .enonce .mk.b')]){
+    if(my!==animId) return;
+    let hit=null;
+    d.cols.forEach((c,j)=>[0,1].forEach(r=>{
+      if(hit||c[r]!==sp.textContent||used.has(j+','+r)) return;
+      const rect=svg.querySelector('[data-cell="'+j+','+r+'"]'); if(rect) hit={key:j+','+r,rect};
+    }));
+    if(!hit){
+      /* donnée cherchée (ex. « Combien coûtent ») : une pastille « ? » se détache du mot et glisse vers la case « ? » */
+      const r=sp.classList.contains('g')?0:1; let g=null;
+      d.cols.forEach((c,j)=>{ if(!g&&c[r]===null&&!used.has('u'+j+','+r)){ const e=svg.querySelector('[data-uq="'+j+','+r+'"]'); if(e) g={key:'u'+j+','+r,el:e}; } });
+      if(!g) continue;
+      used.add(g.key);
+      const sr=sp.getBoundingClientRect(), tr=g.el.querySelector('rect').getBoundingClientRect();
+      const el=await flyClone('?',sp.className,sr,tr,getComputedStyle(sp).fontSize,(21*tr.width/84)+'px');
+      if(my!==animId){ el.remove(); return; }
+      g.el.style.visibility='visible'; el.remove();
+      await sleep(150);
+      continue;
+    }
+    used.add(hit.key);
+    const sr=sp.getBoundingClientRect(), tr=hit.rect.getBoundingClientRect();
+    const el=await flyClone(sp.textContent,sp.className,sr,tr,getComputedStyle(sp).fontSize,(14*tr.width/84)+'px');
+    if(my!==animId){ el.remove(); return; }
+    hit.rect.nextElementSibling.style.visibility='visible'; el.remove();
+    await sleep(150);
+  }
+  if(my!==animId) return;
+  uqs.forEach(g=>{g.style.visibility='visible';});
 }
 function goTo(k){ i=k; cas=0; st=0; anim=false; render(); window.scrollTo({top:0,behavior:'smooth'}); }
 const framesOf=(s,c)=>c.frames||s.frames(c);
@@ -461,7 +516,8 @@ function pageCas(s){
 }
 
 function render(){
-  const s=STEPS[i];
+  const s=STEPS[i]; const wasAnim=anim;
+  animId++; document.querySelectorAll('.fly2').forEach(e=>e.remove());
   card.innerHTML='<div class="step-title pop">'+s.titre+'</div>'+(s.cas?pageCas(s):s.html());
   const bs=document.getElementById('btns');
   if(bs) bs.addEventListener('click',()=>{
@@ -478,6 +534,8 @@ function render(){
   }));
   anim=false;
   if(flightFrom){ flight(flightFrom); flightFrom=null; }
+  if(wasAnim&&s.cas&&st>=2){ const frs=framesOf(s,s.cas[cas]), fr=frs[st-1], pf=frs[st-2];
+    if(pf.chips&&fr.tab&&!fr.calc) runRepr(s.cas[cas].d,true); }
   flightRes();
   progressBar.style.width=(i/(N-1)*100)+'%';
   stepsIndicator.innerHTML='';
