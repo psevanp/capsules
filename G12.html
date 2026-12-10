@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<meta name="darkreader-lock">
+<title>G12 — Cercle circonscrit</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  /* --- dominante du module Géométrie --- */
+  --primary:#16a34a;--primary2:#4ade80;--primary-clair:#dcfce7;
+  --bg:#f0fdf4;--cote:#166534;
+  /* --- palette pédagogique constante (identique aux autres modules) --- */
+  --bleu:#1a73e8;--bleu-clair:#e8f0fe;
+  --orange:#ea580c;--orange-clair:#ffedd5;
+  --vert:#16a34a;--vert-clair:#f0fdf4;
+  --violet:#7c3aed;--violet-clair:#f5f3ff;
+  --gris:#94a3b8;
+  --teal:#0d9488;--teal-clair:#f0fdfa;
+  --card:#fff;--texte:#1e293b;--border:#e2e8f0;
+  /* --- conventions de figures (identiques aux exercices WIMS du module) --- */
+  --fig-bleu:#1d4ed8;--fig-gris:#9ca3af;--fig-label:#4b5563;--fig-cod:#c4c9d1;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px 16px 40px;color:var(--texte);}
+header{display:flex;justify-content:center;margin-bottom:22px;}
+.header-row{display:flex;align-items:center;gap:14px;max-width:680px;width:100%;}
+.badge-code{display:inline-flex;align-items:center;justify-content:center;min-width:48px;height:48px;border-radius:12px;border:2.5px solid var(--primary);background:var(--primary-clair);font-family:'Baloo 2',cursive;font-size:1.3rem;font-weight:800;color:var(--primary);flex-shrink:0;}
+.tache-label{font-family:'Baloo 2',cursive;font-size:1.05rem;font-weight:800;color:var(--primary);line-height:1.3;}
+.progress-bar-wrap{width:100%;max-width:680px;background:var(--primary-clair);border-radius:99px;height:10px;margin-bottom:18px;overflow:hidden;}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--primary),var(--primary2));border-radius:99px;transition:width .5s ease;}
+.steps-indicator{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;justify-content:center;}
+.step-dot{width:34px;height:34px;border-radius:50%;background:var(--primary-clair);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;color:var(--primary2);transition:all .4s;border:2px solid transparent;cursor:pointer;user-select:none;}
+.step-dot:hover{border-color:var(--primary2);}
+.step-dot.active{background:var(--primary);color:#fff;border-color:var(--primary);transform:scale(1.15);box-shadow:0 0 0 4px var(--primary-clair);}
+.step-dot.done{background:var(--vert);color:#fff;border-color:var(--vert);}
+.card{background:var(--card);border-radius:20px;padding:26px 24px;max-width:680px;width:100%;min-height:360px;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 4px 24px rgba(22,101,52,.10);position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--primary),var(--primary2));border-radius:20px 20px 0 0;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn .4s ease both;}
+@keyframes pop{0%{transform:scale(.8);opacity:0}70%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .45s ease both;}
+.step-title{font-family:'Baloo 2',cursive;font-size:1.15rem;font-weight:800;color:var(--cote);text-align:center;line-height:1.3;}
+.step-text{font-size:.97rem;line-height:1.7;text-align:left;max-width:580px;width:100%;}
+.pourquoi{background:var(--teal-clair);border-left:4px solid var(--teal);border-radius:10px;padding:12px 15px;font-size:.92rem;font-weight:600;color:#134e4a;line-height:1.6;max-width:580px;width:100%;}
+.pq-lead{font-family:'Baloo 2',cursive;font-weight:800;color:var(--teal);}
+.info{border-radius:12px;padding:12px 16px;font-weight:600;font-size:.92rem;line-height:1.6;max-width:580px;width:100%;}
+.info.primary{background:var(--primary-clair);border-left:4px solid var(--primary);color:var(--cote);}
+.info.vert{background:var(--vert-clair);border-left:4px solid var(--vert);color:#14532d;}
+.info.bleu{background:var(--bleu-clair);border-left:4px solid var(--bleu);color:#1e3a5f;}
+.info.violet{background:var(--violet-clair);border-left:4px solid var(--violet);color:#4c1d95;}
+.info.orange{background:var(--orange-clair);border-left:4px solid var(--orange);color:#7c2d12;}
+.definition{background:#eef2ff;border-left:4px solid #4f46e5;border-radius:10px;padding:12px 16px;font-size:.92rem;font-weight:600;line-height:1.6;color:#312e81;max-width:580px;width:100%;}
+.def-lead{font-family:'Baloo 2',cursive;font-weight:800;color:#4f46e5;display:block;margin-bottom:4px;}
+.propriete{background:#f0fdfa;border-left:4px solid #0d9488;border-radius:10px;padding:12px 16px;font-size:.92rem;font-weight:600;line-height:1.6;color:#134e4a;max-width:580px;width:100%;}
+.prop-lead{font-family:'Baloo 2',cursive;font-weight:800;color:#0d9488;display:block;margin-bottom:4px;}
+.propriete .ligne{display:block;}
+.etapes{display:flex;flex-direction:column;gap:10px;max-width:580px;width:100%;text-align:left;}
+.etape{display:flex;align-items:flex-start;gap:11px;}
+.etape-num{min-width:24px;height:24px;border-radius:50%;background:var(--primary);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-family:'Baloo 2',cursive;
+  font-weight:800;font-size:.8rem;flex-shrink:0;margin-top:1px;}
+.etape-txt{flex:1;line-height:1.55;}
+.liste-simple{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;max-width:580px;width:100%;text-align:left;font-size:.97rem;line-height:1.55;}
+.duo{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;max-width:580px;width:100%;}
+.duo figure{margin:0;flex:1 1 150px;max-width:230px;}
+.exemple-bloc{border:1.5px solid #e0e7ff;background:#f8faff;border-radius:16px;padding:14px 16px 12px;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:580px;width:100%;}
+.exemple-bloc figure{margin:0;}
+.duo-blocs{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;max-width:600px;width:100%;}
+.duo-blocs .exemple-bloc{flex:1 1 240px;max-width:270px;}
+.type-label{font-family:'Baloo 2',cursive;font-weight:800;color:var(--primary);font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;align-self:flex-start;}
+.compare-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;max-width:580px;width:100%;}
+.compare-row .info{flex:1 1 240px;max-width:270px;}
+figure{text-align:center;width:100%;}
+svg{max-width:100%;height:auto;overflow:visible;}
+figcaption{font-size:.85rem;color:var(--gris);margin-top:1px;line-height:1.3;}
+.cap-lead{display:block;color:var(--texte);font-size:.85rem;}
+.cle{color:var(--cote);font-weight:700;}
+.prop-oui{color:#14532d;}
+.prop-oui::marker{color:#16a34a;}
+.prop-non{color:#7f1d1d;}
+.prop-non::marker{color:#dc2626;}
+.toujours{font-weight:800;color:#15803d;background:#dcfce7;padding:0 4px;border-radius:5px;white-space:nowrap;}
+.pas-toujours{font-weight:800;color:#b91c1c;background:#fee2e2;padding:0 4px;border-radius:5px;white-space:nowrap;}
+.mot-bleu{color:var(--fig-bleu);font-weight:700;}
+.mot-orange{color:var(--orange);font-weight:700;}
+.mot-defini{color:#4f46e5;font-weight:800;font-size:1.08em;}
+.rep{opacity:0;transition:opacity .3s ease;max-width:580px;width:100%;text-align:center;font-size:.95rem;line-height:1.7;}
+.rep.on{opacity:1;}
+.btn-complete{border:2px solid var(--teal);background:var(--teal-clair);color:var(--teal);font-family:'Baloo 2',cursive;font-size:1rem;font-weight:700;border-radius:10px;padding:10px 22px;cursor:pointer;transition:all .2s;}
+.btn-complete:hover{background:var(--teal);color:#fff;}
+.btn-complete:disabled{opacity:.45;cursor:default;}
+.btn-anim{border:2px solid var(--violet);background:var(--violet-clair);color:var(--violet);font-family:'Baloo 2',cursive;font-size:.95rem;font-weight:700;border-radius:10px;padding:9px 20px;cursor:pointer;transition:all .2s;}
+.btn-anim:hover{background:var(--violet);color:#fff;}
+.recap-list{display:flex;flex-direction:column;gap:12px;width:100%;max-width:580px;}
+.recap-item{display:flex;gap:12px;align-items:flex-start;background:#f8faff;border-radius:12px;padding:11px 16px;border-left:4px solid transparent;text-align:left;font-size:.92rem;line-height:1.55;}
+.bilan-sous{margin-top:6px;gap:3px;font-size:.92rem;}
+.recap-num{min-width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Baloo 2',cursive;font-weight:800;font-size:.9rem;color:#fff;flex-shrink:0;}
+.nav{display:flex;align-items:center;justify-content:space-between;max-width:680px;width:100%;margin-top:20px;gap:12px;}
+.btn-nav{font-family:'Baloo 2',cursive;font-weight:700;font-size:1rem;border:none;border-radius:12px;padding:11px 22px;cursor:pointer;transition:all .25s;}
+.btn-prev{background:var(--primary-clair);color:var(--primary);}
+.btn-prev:hover{background:var(--primary);color:#fff;}
+.btn-prev:disabled{opacity:.35;cursor:default;}
+.btn-next{background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;}
+.btn-next:hover{opacity:.9;}
+.step-counter{font-family:'Baloo 2',cursive;font-weight:700;color:var(--primary);font-size:.95rem;white-space:nowrap;}
+.anim-txt{width:100%;max-width:560px;display:flex;flex-direction:column;gap:4px;text-align:left;font-size:.95rem;line-height:1.55;}
+.anim-txt>div{min-height:1.55em;}
+.l-hyp{color:var(--texte);font-weight:600;}
+.l-conc{color:#15803d;font-weight:800;}
+.anim-desc{display:none;margin-top:10px;padding:10px 14px;border:2px solid var(--primary);background:var(--primary-clair);
+  border-radius:10px;color:#14532d;font-weight:800;font-size:1rem;text-align:center;min-height:auto;}
+.objectif{max-width:580px;width:100%;background:#fef3c7;border-left:4px solid #f59e0b;border-radius:8px;
+  padding:9px 14px;font-weight:800;color:#78350f;line-height:1.5;text-align:left;}
+/* ---- ajouts propres aux capsules de symétrie ---- */
+.fig-zone{display:flex;justify-content:center;width:100%;}
+.fig-zone svg{display:block;width:100%;height:auto;}
+.tr{stroke-dasharray:1;stroke-dashoffset:1;animation:dash .9s ease forwards;}
+@keyframes dash{to{stroke-dashoffset:0}}
+.ap{animation:apIn .6s ease both;}
+@keyframes apIn{from{opacity:0}to{opacity:1}}
+.legende{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;font-size:.85rem;font-weight:700;color:var(--texte);}
+.legende span{display:inline-flex;align-items:center;gap:6px;}
+.legende i{display:inline-block;width:22px;height:0;border-top:4px solid;}
+.grille-figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:580px;width:100%;}
+.grille-figs .exemple-bloc{max-width:none;padding:10px 10px 8px;gap:6px;}
+.nb{font-family:'Baloo 2',cursive;font-weight:800;font-size:1rem;color:var(--cote);min-height:1.5em;text-align:center;}
+.zone-msg{min-height:3.2em;width:100%;max-width:560px;text-align:center;font-weight:800;color:#14532d;font-size:.97rem;line-height:1.5;}
+.etape-txt b{color:var(--cote);}
+.mot-or{color:#b45309;font-weight:800;}
+.mot-bl{color:#0072b2;font-weight:800;}
+.mot-axe{color:#111827;font-weight:800;}
+.exemple-bloc figure svg{display:block;margin:0 auto;max-width:360px;width:100%;height:auto;}
+.etape{transition:opacity .4s ease;}
+.etape.att{opacity:0;}
+.note{display:block;font-size:.84rem;font-weight:400;color:#64748b;line-height:1.45;margin-top:2px;}
+.verdict{font-family:'Baloo 2',cursive;font-weight:800;font-size:.86rem;text-align:center;line-height:1.2;}
+.grille-figs .exemple-bloc{gap:0;}
+.verdict.oui{color:#15803d;}
+.verdict.non{color:#b91c1c;}
+.grille-figs .seul{grid-column:1 / -1;width:calc(50% - 6px);justify-self:center;}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-row">
+    <div class="badge-code">G12</div>
+    <div class="tache-label">Construire le cercle circonscrit à un triangle</div>
+  </div>
+</header>
+<div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+<div class="steps-indicator" id="stepsIndicator"></div>
+<div class="card" id="card"></div>
+<div class="nav">
+  <button class="btn-nav btn-prev" id="btnPrev">← Retour</button>
+  <span class="step-counter" id="counter"></span>
+  <button class="btn-nav btn-next" id="btnNext">Suivant →</button>
+</div>
+
+<script>
+/* =========================================================================
+   G12 — Construire le cercle circonscrit à un triangle.
+   Médiatrice : même définition qu'en G10 (points à la même distance des
+   deux extrémités). Pages : pourquoi, définition, règle et équerre,
+   compas (angle obtus), terminer un cercle, bilan.
+   ========================================================================= */
+const TRI='#1f2937', CER='#0072b2', MED='#00795A', CODE='#0f766e', ARC='#7c3aed', GR='#6b7280', TX='#334155';
+const GRAD=['#2563eb','#7c3aed','#c026d3','#e11d48'];
+const $=id=>document.getElementById(id);
+const f1=x=>(+x).toFixed(1);
+
+/* ---- géométrie ---- */
+const pc=(O,R,deg)=>{ const a=deg*Math.PI/180; return [O[0]+R*Math.cos(a), O[1]+R*Math.sin(a)]; };
+const mid=(P,Q)=>[(P[0]+Q[0])/2,(P[1]+Q[1])/2];
+const dist=(P,Q)=>Math.hypot(Q[0]-P[0],Q[1]-P[1]);
+const unit=(P,Q)=>{ const L=dist(P,Q)||1; return [(Q[0]-P[0])/L,(Q[1]-P[1])/L]; };
+const av=(P,u,k)=>[P[0]+u[0]*k, P[1]+u[1]*k];
+const entre=(P,Q,t)=>[P[0]+(Q[0]-P[0])*t, P[1]+(Q[1]-P[1])*t];
+const angle=(O,P)=>Math.atan2(P[1]-O[1],P[0]-O[0])*180/Math.PI;
+const centre=pts=>[pts.reduce((a,p)=>a+p[0],0)/pts.length, pts.reduce((a,p)=>a+p[1],0)/pts.length];
+
+/* ---- dessin ---- */
+function ln(a,b,col,w,dash){
+  return '<line x1="'+f1(a[0])+'" y1="'+f1(a[1])+'" x2="'+f1(b[0])+'" y2="'+f1(b[1])+'" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';
+}
+/* segment tracé de a vers b ; k de 0 à 1 */
+const trace=(a,b,k,col,w)=>k<=0?'':ln(a,entre(a,b,k),col,w);
+function chemin(pts,col,w){
+  return '<path d="'+pts.map((p,k)=>(k?'L':'M')+f1(p[0])+','+f1(p[1])).join(' ')+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round"/>';
+}
+/* arc de centre O, rayon R, de a0 à a1 (degrés) */
+function arc(O,R,a0,a1,col,w){
+  if(a1===a0) return '';
+  const n=Math.max(2,Math.ceil(Math.abs(a1-a0)/3));
+  return chemin(Array.from({length:n+1},(_,k)=>pc(O,R,a0+(a1-a0)*k/n)),col,w);
+}
+/* contour du triangle tracé progressivement */
+function triangle(T,k){
+  if(k<=0) return '';
+  const p=[T[0]];
+  for(let j=1;j<=3;j++){
+    const t=k*3-(j-1);
+    if(t<=0) break;
+    p.push(entre(T[j-1],T[j%3],Math.min(1,t)));
+  }
+  return chemin(p,TRI,1.8);
+}
+function croix(P,col,t){
+  t=t||3.4;
+  const d=(w,c)=>'<path d="M'+f1(P[0]-t)+','+f1(P[1]-t)+' L'+f1(P[0]+t)+','+f1(P[1]+t)+' M'+f1(P[0]-t)+','+f1(P[1]+t)+' L'+f1(P[0]+t)+','+f1(P[1]-t)+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" fill="none"/>';
+  return d(3.4,'#fff')+d(1.5,col);
+}
+function tx(P,txt,col,size){
+  return '<text x="'+f1(P[0])+'" y="'+f1(P[1])+'" text-anchor="middle" dominant-baseline="central" font-family="Nunito,sans-serif" font-size="'+(size||11)+'" font-weight="800" fill="'+(col||TX)+'" paint-order="stroke" stroke="#fff" stroke-width="3">'+txt+'</text>';
+}
+/* étiquette posée à d unités de P, à l'opposé du point C */
+const ext=(P,C,d,txt,col)=>tx(av(P,unit(C,P),d),txt,col);
+/* point qui « pope » */
+function pop(P,k,h){
+  if(k<=0) return '';
+  const z=k>=1?1:1+2.7*Math.pow(k-1,3)+1.7*Math.pow(k-1,2);
+  return '<g transform="translate('+f1(P[0])+' '+f1(P[1])+') scale('+z.toFixed(3)+') translate('+f1(-P[0])+' '+f1(-P[1])+')">'+h+'</g>';
+}
+const voile=(o,h)=>o<=0?'':'<g opacity="'+Math.min(1,o).toFixed(2)+'">'+h+'</g>';
+/* codage de longueur : n petits traits au milieu de [PQ] */
+function code(P,Q,n){
+  const u=unit(P,Q), v=[-u[1],u[0]], m=mid(P,Q);
+  let s='';
+  for(let k=0;k<n;k++){
+    const c=av(m,u,(k-(n-1)/2)*3.4);
+    s+=ln(av(c,v,-4.5),av(c,v,4.5),CODE,1.2);
+  }
+  return s;
+}
+/* angle droit en V, côtés dans les directions u et v */
+function droit(V,u,v,s){
+  const a=av(V,u,s), b=av(a,v,s), c=av(V,v,s);
+  return chemin([a,b,c],CODE,1.2);
+}
+/* compas : pointe sèche en C, mine en M */
+function compas(C,M,sens){
+  const r=dist(C,M), L=r*.5+30, h=Math.sqrt(Math.max(L*L-r*r/4,0));
+  const ux=(M[0]-C[0])/r, uy=(M[1]-C[1])/r, g=sens||1, S=[(C[0]+M[0])/2+uy*h*g,(C[1]+M[1])/2-ux*h*g];
+  const T=[S[0]+(S[0]-(C[0]+M[0])/2)/h*16, S[1]+(S[1]-(C[1]+M[1])/2)/h*16];
+  return ln(S,C,'#475569',2.4)+ln(S,M,'#475569',2.4)+ln(S,T,'#475569',3.8)
+    +ln(entre(M,S,.2),M,'#d97706',3.8)
+    +'<circle cx="'+f1(S[0])+'" cy="'+f1(S[1])+'" r="4.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.6"/>';
+}
+/* règle graduée grise le long de [PQ], du côté de la direction d */
+function regle(P,Q,d){
+  const u=unit(P,Q), L=dist(P,Q), a=av(P,u,-10), b=av(Q,u,12);
+  const pts=[a,b,av(b,d,20),av(a,d,20)].map(p=>f1(p[0])+','+f1(p[1])).join(' ');
+  let s='<polygon points="'+pts+'" fill="rgba(148,163,184,.30)" stroke="#64748b" stroke-width="1.1"/>';
+  for(let k=0;k<=L+4;k+=4){ const g=av(P,u,k); s+=ln(g,av(g,d,k%20===0?7:k%8===0?5:3.5),'#64748b',.7); }
+  return s;
+}
+/* équerre : angle droit en H, petit côté selon u, grand côté selon n */
+function equerre(H,u,n,lb,la){
+  const Q=(a,b)=>av(av(H,u,a),n,b), d=p=>p.map((q,k)=>(k?'L':'M')+f1(q[0])+','+f1(q[1])).join(' ')+' Z';
+  return '<path d="'+d([Q(0,0),Q(lb,0),Q(0,la)])+' '+d([Q(11,11),Q(lb*(1-11/la)-13,11),Q(11,la*(1-11/lb)-13)])+'" fill="rgba(148,163,184,.30)" fill-rule="evenodd" stroke="#64748b" stroke-width="1.1" stroke-linejoin="round"/>';
+}
+/* cadre englobant des points, avec une marge */
+function cadre(pts,m){
+  const x=pts.map(p=>p[0]), y=pts.map(p=>p[1]);
+  const x0=Math.min(...x)-m, y0=Math.min(...y)-m;
+  return [x0,y0,Math.max(...x)+m-x0,Math.max(...y)+m-y0].map(f1).join(' ');
+}
+const coins=(O,R)=>[[O[0]-R,O[1]-R],[O[0]+R,O[1]+R]];
+const svg=(id,vb,label,inner)=>'<svg'+(id?' id="'+id+'"':'')+' viewBox="'+vb+'" role="img" aria-label="'+label+'">'+inner+'</svg>';
+
+/* ---- animation : un « jeton » par lancement ---- */
+let animToken=0;
+function pause(ms,tok){ return new Promise(res=>setTimeout(()=>res(tok===animToken),ms)); }
+function tween(ms,fn,tok){
+  return new Promise(res=>{
+    const t0=performance.now();
+    function f(now){
+      if(tok!==animToken) return res(false);
+      const u=Math.max(0,Math.min(1,(now-t0)/ms)); fn(u);
+      if(u<1) requestAnimationFrame(f); else res(true);
+    }
+    requestAnimationFrame(f);
+  });
+}
+const doux=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+/* fait varier obj[cle] jusqu'à « fin » puis redessine */
+function va(obj,cle,fin,ms,maj,tok){
+  const de=obj[cle];
+  return tween(ms,u=>{ obj[cle]=de+(fin-de)*doux(u); maj(); },tok);
+}
+/* liste d'étapes déjà en place (invisibles), révélées pendant l'animation */
+const liste=consignes=>'<div class="etapes">'+consignes.map((t,k)=>
+  '<div class="etape att" id="e'+(k+1)+'"><div class="etape-num" style="background:'+GRAD[k%4]+'">'+(k+1)+'</div><div class="etape-txt">'+t+'</div></div>').join('')+'</div>';
+function montre(k){ const e=$('e'+k); if(e) e.classList.remove('att'); }
+function cache(){ document.querySelectorAll('.etape').forEach(e=>e.classList.add('att')); }
+
+/* flèche vers le centre, avec son nom à la base */
+function fleche(de,O){
+  const u=unit(de,O), v=[-u[1],u[0]], au=av(O,u,-9), b=av(au,u,-8);
+  return ln(de,au,TX,1.2)+chemin([av(b,v,3.8),au,av(b,v,-3.8)],TX,1.2)
+    +tx([de[0],de[1]+9],'centre du cercle',TX,10.5)+tx([de[0],de[1]+21],'circonscrit',TX,10.5);
+}
+
+/* ================= page 2 : cercle circonscrit ou non ================= */
+const Z=[0,0];
+const EX=[
+  {O:Z,R:62,T:[pc(Z,62,155),pc(Z,62,285),pc(Z,62,40)],n:['A','B','C'],ok:true},
+  {O:Z,R:62,T:[pc(Z,62,190),pc(Z,62,262),pc(Z,62,335)],n:['D','E','F'],ok:true},
+  {O:Z,R:62,T:[pc(Z,62,140),pc(Z,62,20),pc(Z,28,265)],n:['G','H','I'],ok:false}
+];
+function sceneEx(x,st){
+  const j=EX.indexOf(x);
+  const G=centre(x.T);
+  let h=triangle(x.T,st.tri)+arc(x.O,x.R,100,100+360*st.cer,CER,1.6);
+  x.T.forEach((P,k)=>{
+    const loin=x.ok||k<2;
+    h+=pop(P,st.pts,croix(P,TRI)+ext(P,loin?x.O:G,12,x.n[k]));
+    /* mise en valeur : vert si le point est sur le cercle, rouge sinon */
+    const col=loin?'#16a34a':'#dc2626';
+    h+=pop(P,st.hl[j][k],croix(P,col,5.5)+ext(P,loin?x.O:G,12,x.n[k],col));
+  });
+  return h;
+}
+const svgEx=(k,st)=>svg('ex'+k,'-76 -78 152 146','triangle '+EX[k].n.join('')+(EX[k].ok?' et son cercle circonscrit':' et un cercle qui ne passe pas par ses trois sommets'),sceneEx(EX[k],st));
+async function jouer2(tok){
+  const st={tri:0,cer:0,pts:0,hl:[[0,0,0],[0,0,0],[0,0,0]]}, maj=()=>EX.forEach((x,k)=>{ $('ex'+k).innerHTML=sceneEx(x,st); });
+  EX.forEach((x,k)=>{ $('v'+k).style.visibility='hidden'; $('v'+k).classList.remove('pop'); });
+  maj();
+  if(!await pause(600,tok)) return;
+  if(!await va(st,'tri',1,1200,maj,tok)) return;
+  if(!await va(st,'pts',1,400,maj,tok) || !await pause(500,tok)) return;
+  if(!await va(st,'cer',1,2000,maj,tok) || !await pause(500,tok)) return;
+  for(let k=0;k<3;k++){
+    for(let n=0;n<3;n++) if(!await va(st.hl[k],n,1,450,maj,tok) || !await pause(250,tok)) return;
+    $('v'+k).classList.add('pop');
+    $('v'+k).style.visibility='visible';
+    if(!await pause(900,tok)) return;
+  }
+}
+
+/* ================= page 3 : règle et équerre ================= */
+const O3=[0,0], R3=105;
+const T3=[pc(O3,R3,162),pc(O3,R3,266),pc(O3,R3,46)];     /* A, B, C : angles aigus */
+/* une médiatrice par côté : [AB], [BC], [AC] */
+const MEDS3=[[0,1],[1,2],[0,2]].map(([i,j],k)=>{
+  const P=T3[i], Q=T3[j], M=mid(P,Q), n=unit(M,O3), u=unit(M,Q);
+  return {P,Q,M,n,u,code:k+1,fin:av(O3,n,30),debut:av(M,n,-24)};
+});
+const VB3=cadre(coins(O3,R3).concat(MEDS3.map(m=>m.debut),MEDS3.map(m=>m.fin)),20);
+const FL3=[-80,112];
+const VB3P=cadre(coins(O3,R3).concat(MEDS3.map(m=>m.debut),MEDS3.map(m=>m.fin),[[-110,122]]),20);
+const etatMed=()=>({re:0,mi:0,co:0,eq:0,l1:0,an:0,l2:0});
+const etat3=()=>({m:MEDS3.map(etatMed),o:0,fl:0,compas:0,cer:0});
+const etatFini3=()=>({m:MEDS3.map(()=>({re:0,mi:1,co:1,eq:0,l1:1,an:1,l2:1})),o:1,fl:0,compas:0,cer:1});
+function scene3(st){
+  let h='';
+  MEDS3.forEach((m,k)=>{ h+=voile(st.m[k].re,regle(m.P,m.Q,[-m.n[0],-m.n[1]])); });
+  h+=triangle(T3,1);
+  MEDS3.forEach((m,k)=>{
+    const e=st.m[k];
+    h+=voile(e.eq,equerre(m.M,m.u,m.n,52,dist(m.M,m.fin)+14));
+    h+=trace(m.M,m.fin,e.l1,MED,1.4)+trace(m.M,m.debut,e.l2,MED,1.4);
+    h+=pop(m.M,e.mi,croix(m.M,MED,2.8));
+    h+=voile(e.co,code(m.P,m.M,m.code)+code(m.M,m.Q,m.code));
+    h+=voile(e.an,droit(m.M,m.u,m.n,8));
+  });
+  const a0=angle(O3,T3[0]);
+  h+=arc(O3,R3,a0,a0+360*st.cer,CER,1.6);
+  T3.forEach((P,k)=>{ h+=croix(P,TRI)+ext(P,O3,13,'ABC'[k]); });
+  h+=pop(O3,st.o,croix(O3,CER)+tx(av(O3,unit(T3[1],O3),13),'O',CER));
+  h+=voile(st.fl,fleche(FL3,O3));
+  h+=voile(st.compas,compas(O3,pc(O3,R3,a0+360*st.cer)));
+  return h;
+}
+async function jouer3(tok){
+  const st=etat3(), maj=()=>{ $('fig').innerHTML=scene3(st); };
+  cache(); maj();
+  if(!await pause(700,tok)) return;
+  montre(1);
+  for(let k=0;k<3;k++){
+    const e=st.m[k], v=k?0.75:1;
+    const ok=await va(e,'re',1,600*v,maj,tok) && await pause(500*v,tok)
+      && await va(e,'mi',1,450*v,maj,tok) && await va(e,'co',1,450*v,maj,tok) && await pause(500*v,tok)
+      && await va(e,'re',0,500*v,maj,tok)
+      && await va(e,'eq',1,700*v,maj,tok) && await pause(500*v,tok)
+      && await va(e,'l1',1,1200*v,maj,tok) && await va(e,'an',1,350*v,maj,tok) && await pause(400*v,tok)
+      && await va(e,'eq',0,600*v,maj,tok)
+      && await va(e,'l2',1,500*v,maj,tok) && await pause(600*v,tok);
+    if(!ok) return;
+  }
+  montre(2);
+  if(!await va(st,'o',1,600,maj,tok) || !await pause(400,tok)) return;
+  if(!await va(st,'fl',1,600,maj,tok) || !await pause(1800,tok)) return;
+  montre(3);
+  if(!await va(st,'compas',1,700,maj,tok) || !await pause(500,tok)) return;
+  if(!await va(st,'cer',1,2600,maj,tok) || !await pause(600,tok)) return;
+  await va(st,'compas',0,700,maj,tok);
+}
+
+/* ================= page 4 : angle obtus, au compas ================= */
+const O4=[0,0], R4=110;
+const T4=[pc(O4,R4,195),pc(O4,R4,249),pc(O4,R4,325)];    /* A, B, C : angle obtus en B */
+const MEDS4=[[0,1],[1,2]].map(([i,j],k)=>{
+  const P=T4[i], Q=T4[j], M=mid(P,Q), n=unit(M,O4), u=unit(M,Q), r=dist(P,Q)*.68;
+  const h=Math.sqrt(r*r-Math.pow(dist(P,Q)/2,2));
+  const I1=av(M,n,h), I2=av(M,n,-h);
+  return {P,Q,M,n,u,r,I1,I2,code:k+1,debut:av(I2,n,-16),fin:av(O4,n,26)};
+});
+/* les quatre arcs d'une médiatrice, dans l'ordre du tracé : [centre, point visé]
+   (on change de centre sans changer l'écartement, puis on passe de l'autre côté) */
+const arcsDe=m=>[[m.P,m.I1],[m.Q,m.I1],[m.Q,m.I2],[m.P,m.I2]];
+const DEMI=15;
+/* haut du compas : sert à choisir de quel côté il penche et à cadrer le dessin */
+function tete(C,M,sens){
+  const r=dist(C,M), L=r*.5+30, h=Math.sqrt(Math.max(L*L-r*r/4,0)), u=unit(C,M);
+  return av(mid(C,M),[u[1]*sens,-u[0]*sens],h+18);
+}
+MEDS4.forEach(m=>{
+  const tetes=s=>arcsDe(m).flatMap(([C,I])=>[-DEMI,DEMI].map(d=>tete(C,pc(C,m.r,angle(C,I)+d),s)));
+  const loin=s=>Math.max(...tetes(s).map(p=>Math.hypot(p[0],p[1]+30)));
+  m.sens=loin(1)<loin(-1)?1:-1;
+  m.tetes=tetes(m.sens);
+});
+const FL4=[-38,52];
+const VB4=cadre(coins(O4,R4).concat(MEDS4.map(m=>m.debut),MEDS4.map(m=>m.fin),MEDS4.flatMap(m=>m.tetes)),12);
+const etat4=()=>({m:MEDS4.map(()=>({arcs:[0,0,0,0],pts:0,l:0,co:0})),o:0,fl:0,cer:0,cmp:null,op:0});
+function scene4(st){
+  let h=triangle(T4,1);
+  MEDS4.forEach((m,k)=>{
+    const e=st.m[k];
+    arcsDe(m).forEach(([C,I],j)=>{
+      const a=angle(C,I);
+      if(e.arcs[j]>0) h+=arc(C,m.r,a-DEMI,a-DEMI+2*DEMI*e.arcs[j],ARC,1);
+    });
+    h+=trace(m.debut,m.fin,e.l,MED,1.4);
+    h+=pop(m.I1,e.pts,croix(m.I1,ARC,2.6))+pop(m.I2,e.pts,croix(m.I2,ARC,2.6));
+    h+=voile(e.co,code(m.P,m.M,m.code)+code(m.M,m.Q,m.code)+droit(m.M,m.u,m.n,8));
+  });
+  const a0=angle(O4,T4[0]);
+  h+=arc(O4,R4,a0,a0+360*st.cer,CER,1.6);
+  T4.forEach((P,k)=>{ h+=croix(P,TRI)+ext(P,O4,13,'ABC'[k]); });
+  h+=pop(O4,st.o,croix(O4,CER)+tx([O4[0]+2,O4[1]+14],'O',CER));
+  h+=voile(st.fl,fleche(FL4,O4));
+  if(st.cmp) h+=voile(st.op,compas(st.cmp[0],st.cmp[1],st.cmp[2]));
+  return h;
+}
+async function jouer4(tok){
+  const st=etat4(), maj=()=>{ $('fig').innerHTML=scene4(st); };
+  cache(); maj();
+  if(!await pause(700,tok)) return;
+  for(let k=0;k<2;k++){
+    const m=MEDS4[k], e=st.m[k], v=k?0.75:1;
+    montre(k+1);
+    const arcs=arcsDe(m);
+    let C=null, a=0;                                  /* position actuelle du compas */
+    for(let j=0;j<4;j++){
+      const [C2,I]=arcs[j], dep=angle(C2,I)-DEMI;
+      if(!C){
+        C=C2; a=dep; st.cmp=[C,pc(C,m.r,a),m.sens];
+        if(!await va(st,'op',1,600*v,maj,tok) || !await pause(300*v,tok)) return;
+      }else{
+        /* déplacement visible : la pointe glisse, l'écartement ne change pas */
+        const C1=C, a1=a, da=((dep-a1)%360+540)%360-180;
+        if(!await tween(1100*v,u=>{ const t=doux(u), K=entre(C1,C2,t); st.cmp=[K,pc(K,m.r,a1+da*t),m.sens]; maj(); },tok)) return;
+        C=C2; a=dep;
+        if(!await pause(250*v,tok)) return;
+      }
+      if(!await tween(900*v,u=>{ e.arcs[j]=doux(u); st.cmp=[C,pc(C,m.r,dep+2*DEMI*doux(u)),m.sens]; maj(); },tok)) return;
+      a=dep+2*DEMI;
+      if(!await pause(300*v,tok)) return;
+    }
+    if(!await va(st,'op',0,600*v,maj,tok)) return;
+    const ok=await va(e,'pts',1,500*v,maj,tok) && await pause(500*v,tok)
+      && await va(e,'l',1,1300*v,maj,tok) && await va(e,'co',1,500*v,maj,tok) && await pause(700*v,tok);
+    if(!ok) return;
+  }
+  montre(3);
+  if(!await va(st,'o',1,600,maj,tok) || !await pause(400,tok)) return;
+  if(!await va(st,'fl',1,600,maj,tok) || !await pause(1800,tok)) return;
+  montre(4);
+  const a0=angle(O4,T4[0]);
+  st.cmp=[O4,T4[0]];
+  if(!await va(st,'op',1,700,maj,tok) || !await pause(500,tok)) return;
+  if(!await tween(2600,u=>{ st.cer=doux(u); st.cmp=[O4,pc(O4,R4,a0+360*st.cer)]; maj(); },tok)) return;
+  if(!await pause(600,tok)) return;
+  await va(st,'op',0,700,maj,tok);
+}
+
+/* ================= page 5 : terminer un cercle ================= */
+const O5=[0,0], R5=105, DEB5=172, FIN5=338;            /* la partie déjà tracée */
+const T5=[pc(O5,R5,186),pc(O5,R5,254),pc(O5,R5,322)];  /* trois points placés dessus */
+const MEDS5=[[0,1],[1,2]].map(([i,j],k)=>{
+  const P=T5[i], Q=T5[j], M=mid(P,Q), n=unit(M,O5), u=unit(M,Q);
+  return {P,Q,M,n,u,code:k+1,debut:av(M,n,-30),fin:av(O5,n,24)};
+});
+const FL5=[-38,50];
+const VB5=cadre(coins(O5,R5),22);
+const etat5=()=>({pts:[0,0,0],tri:0,m:MEDS5.map(()=>({mi:0,co:0,l:0})),o:0,fl:0,cer:0,op:0});
+function scene5(st){
+  let h=arc(O5,R5,DEB5,FIN5,TRI,1.8)+triangle(T5,st.tri);
+  MEDS5.forEach((m,k)=>{
+    const e=st.m[k];
+    h+=trace(m.debut,m.fin,e.l,MED,1.4);
+    h+=pop(m.M,e.mi,croix(m.M,MED,2.8));
+    h+=voile(e.co,code(m.P,m.M,m.code)+code(m.M,m.Q,m.code)+droit(m.M,m.u,m.n,8));
+  });
+  const fin=FIN5+(360-(FIN5-DEB5))*st.cer;
+  h+=arc(O5,R5,FIN5,fin,CER,1.8);
+  T5.forEach((P,k)=>{ h+=pop(P,st.pts[k],croix(P,TRI)+ext(P,O5,13,'ABC'[k])); });
+  h+=pop(O5,st.o,croix(O5,CER)+tx([O5[0],O5[1]+14],'O',CER));
+  h+=voile(st.fl,fleche(FL5,O5));
+  h+=voile(st.op,compas(O5,pc(O5,R5,fin)));
+  return h;
+}
+async function jouer5(tok){
+  const st=etat5(), maj=()=>{ $('fig').innerHTML=scene5(st); };
+  cache(); maj();
+  if(!await pause(1000,tok)) return;
+  montre(1);
+  for(let k=0;k<3;k++) if(!await va(st.pts,k,1,450,maj,tok) || !await pause(300,tok)) return;
+  if(!await pause(600,tok)) return;
+  montre(2);
+  if(!await va(st,'tri',1,1500,maj,tok) || !await pause(800,tok)) return;
+  montre(3);
+  for(let k=0;k<2;k++){
+    const e=st.m[k];
+    const ok=await va(e,'mi',1,450,maj,tok) && await va(e,'l',1,1100,maj,tok)
+      && await va(e,'co',1,500,maj,tok) && await pause(700,tok);
+    if(!ok) return;
+  }
+  if(!await va(st,'o',1,600,maj,tok) || !await pause(400,tok)) return;
+  if(!await va(st,'fl',1,600,maj,tok) || !await pause(1800,tok)) return;
+  montre(4);
+  if(!await va(st,'op',1,700,maj,tok) || !await pause(500,tok)) return;
+  if(!await va(st,'cer',1,2600,maj,tok) || !await pause(600,tok)) return;
+  await va(st,'op',0,700,maj,tok);
+}
+
+/* ================= pages ================= */
+const bloc=h=>'<div class="exemple-bloc fade-in"><figure>'+h+'</figure></div>'
+  +'<button class="btn-anim fade-in" id="btnr">▶ Revoir l\'animation</button>';
+const vignette=(k,cls)=>{
+  const x=EX[k], v=x.ok?'✔ cercle circonscrit à '+x.n.join(''):'✘ pas circonscrit à '+x.n.join('');
+  return '<div class="exemple-bloc '+cls+'"><div class="verdict '+(x.ok?'oui':'non')+'" id="v'+k+'">'+v+'</div><figure>'+svgEx(k,{tri:1,cer:1,pts:1,hl:[[1,1,1],[1,1,1],[1,1,1]]})+'</figure></div>';
+};
+
+const STEPS=[
+
+/* ---------- 1. pourquoi ---------- */
+{ titre:"💡 Le cercle circonscrit à un triangle",
+  html:()=>`
+  <div class="pourquoi fade-in">
+    <span class="pq-lead">🤔 Pourquoi ?</span>
+    Le cercle circonscrit à un triangle est le cercle qui passe par ses trois sommets.
+    Savoir le tracer peut permettre de trouver le centre d'un cercle qui n'est pas terminé, pour le finir.
+  </div>
+  <p class="step-text fade-in">Dans cette capsule, nous allons voir :</p>
+  <ul class="liste-simple fade-in">
+    <li>ce qu'est le <span class="cle">cercle circonscrit</span>,</li>
+    <li>comment le construire avec la <span class="cle">règle et l'équerre</span>, puis avec le <span class="cle">compas</span>,</li>
+    <li>comment <span class="cle">terminer un cercle</span>.</li>
+  </ul>`
+},
+
+/* ---------- 2. définition ---------- */
+{ titre:"📘 Qu'est-ce que le cercle circonscrit ?",
+  html:()=>`
+  <div class="definition fade-in">
+    <span class="def-lead">📘 Définition</span>
+    Le <span class="mot-defini">cercle circonscrit</span> à un triangle est le cercle qui passe par ses <strong>trois sommets</strong>.
+  </div>
+  <div class="grille-figs fade-in">${vignette(0,'')}${vignette(1,'')}${vignette(2,'seul')}</div>
+  <button class="btn-anim fade-in" id="btnr">▶ Revoir l'animation</button>`,
+  play:jouer2
+},
+
+/* ---------- 3. règle et équerre ---------- */
+{ titre:"✏️ Construire avec la règle et l'équerre",
+  html:()=>`
+  <p class="step-text fade-in">Le centre du cercle circonscrit est le point où se coupent les <span class="cle">médiatrices</span> des côtés.</p>
+  ${liste(['Tracer la médiatrice de chaque côté du triangle.<span class="note">La médiatrice d\'un segment est perpendiculaire au segment et passe par son milieu.</span>',
+           'Placer le point O à l\'intersection des médiatrices.',
+           'Tracer le cercle de centre O qui passe par A.'])}
+  ${bloc(svg('fig',VB3P,'triangle ABC, ses trois médiatrices et son cercle circonscrit de centre O',scene3(etat3())))}
+  <div class="propriete fade-in">
+    <span class="prop-lead">📗 Pourquoi ça marche ?</span>
+    O est sur les trois médiatrices : il est à la <strong>même distance</strong> de A, de B et de C.
+  </div>`,
+  play:jouer3
+},
+
+/* ---------- 4. angle obtus, au compas ---------- */
+{ titre:"✏️ Construire au compas : triangle avec un angle obtus",
+  html:()=>`
+  <p class="step-text fade-in">Deux médiatrices suffisent pour trouver le centre.</p>
+  ${liste(['Tracer la médiatrice de [AB] avec des arcs de cercle.',
+           'Tracer la médiatrice de [BC] de la même façon.',
+           'Placer le point O où elles se coupent.',
+           'Tracer le cercle de centre O qui passe par A.'])}
+  ${bloc(svg('fig',VB4,'triangle ABC avec un angle obtus en B, médiatrices au compas et cercle circonscrit',scene4(etat4())))}
+  <div class="info violet fade-in">Quand un triangle a un <b>angle obtus</b>, le centre du cercle circonscrit est <b>à l'extérieur</b> du triangle.</div>`,
+  play:jouer4
+},
+
+/* ---------- 5. terminer un cercle ---------- */
+{ titre:"✏️ Terminer un cercle",
+  html:()=>`
+  <p class="step-text fade-in">Le cercle n'est pas terminé : il faut retrouver son <span class="cle">centre</span>.</p>
+  ${liste(['Placer trois points sur le cercle.',
+           'Tracer le triangle.',
+           'Tracer les médiatrices de deux côtés : elles se coupent au centre.',
+           'Terminer le cercle au compas.'])}
+  ${bloc(svg('fig',VB5,'un morceau de cercle complété grâce aux médiatrices d\'un triangle',scene5(etat5())))}`,
+  play:jouer5
+},
+
+/* ---------- 6. bilan ---------- */
+{ titre:"🏆 Ce qu'il faut retenir",
+  html:()=>`
+  <div class="recap-list">
+    ${[
+      ['var(--primary)','Le <span class="cle">cercle circonscrit</span> à un triangle passe par ses <strong>trois sommets</strong>.'],
+      ['var(--bleu)','Son centre est le point où se coupent les <span class="cle">médiatrices</span> des côtés (deux suffisent pour le trouver).'
+        +'<div class="fig-zone" style="max-width:270px;margin:6px auto 0">'+svg('',VB3,'triangle, ses trois médiatrices et son cercle circonscrit',scene3(etatFini3()))+'</div>'],
+      ['var(--orange)','Le centre du cercle peut être <span class="cle">à l\'extérieur</span> du triangle (si un angle est obtus).'],
+      ['var(--violet)','Pour <span class="cle">terminer un cercle</span> :<ul style="margin:4px 0 0 18px"><li>on place trois points dessus,</li><li>on trace le triangle,</li><li>on trouve son centre avec les médiatrices du triangle.</li></ul>'],
+    ].map(([c,t],idx)=>`
+    <div class="recap-item fade-in" style="animation-delay:${idx*.08}s;border-left-color:${c}">
+      <div class="recap-num" style="background:${c}">${idx+1}</div>
+      <div style="flex:1">${t}</div>
+    </div>`).join('')}
+  </div>`
+}
+];
+
+/* ========================== MOTEUR ===================================== */
+let i=0; const N=STEPS.length;
+const card=$('card'), progressBar=$('progressBar'), stepsIndicator=$('stepsIndicator'),
+      btnPrev=$('btnPrev'), btnNext=$('btnNext'), counter=$('counter');
+function goTo(k){ i=k; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+function render(){
+  animToken++;
+  const s=STEPS[i];
+  card.innerHTML='<div class="step-title pop">'+s.titre+'</div>'+s.html();
+  if(s.play){
+    $('btnr').addEventListener('click',()=>{ animToken++; s.play(animToken); });
+    s.play(animToken);
+  }
+  progressBar.style.width=(i/(N-1)*100)+'%';
+  stepsIndicator.innerHTML='';
+  for(let k=0;k<N;k++){
+    const d=document.createElement('div');
+    d.className='step-dot'+(k===i?' active':k<i?' done':'');
+    d.textContent=k<i?'✓':k+1;
+    d.addEventListener('click',()=>goTo(k));
+    stepsIndicator.appendChild(d);
+  }
+  counter.textContent='Page '+(i+1)+' / '+N;
+  btnPrev.disabled=(i===0);
+  btnNext.textContent=i===N-1?'🔁 Recommencer':'Suivant →';
+}
+btnPrev.addEventListener('click',()=>{ if(i>0) goTo(i-1); });
+btnNext.addEventListener('click',()=>{ goTo(i===N-1?0:i+1); });
+render();
+</script>
+</body>
+</html>

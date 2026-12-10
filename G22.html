@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<meta name="darkreader-lock">
+<title>G22 — Triangle : longueurs et angles</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  /* --- dominante du module Géométrie --- */
+  --primary:#16a34a;--primary2:#4ade80;--primary-clair:#dcfce7;
+  --bg:#f0fdf4;--cote:#166534;
+  /* --- palette pédagogique constante (identique aux autres modules) --- */
+  --bleu:#1a73e8;--bleu-clair:#e8f0fe;
+  --orange:#ea580c;--orange-clair:#ffedd5;
+  --vert:#16a34a;--vert-clair:#f0fdf4;
+  --violet:#7c3aed;--violet-clair:#f5f3ff;
+  --gris:#94a3b8;
+  --teal:#0d9488;--teal-clair:#f0fdfa;
+  --card:#fff;--texte:#1e293b;--border:#e2e8f0;
+  /* --- conventions de figures (identiques aux exercices WIMS du module) --- */
+  --fig-bleu:#1d4ed8;--fig-gris:#9ca3af;--fig-label:#4b5563;--fig-cod:#c4c9d1;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px 16px 40px;color:var(--texte);}
+header{display:flex;justify-content:center;margin-bottom:22px;}
+.header-row{display:flex;align-items:center;gap:14px;max-width:680px;width:100%;}
+.badge-code{display:inline-flex;align-items:center;justify-content:center;min-width:48px;height:48px;border-radius:12px;border:2.5px solid var(--primary);background:var(--primary-clair);font-family:'Baloo 2',cursive;font-size:1.3rem;font-weight:800;color:var(--primary);flex-shrink:0;}
+.tache-label{font-family:'Baloo 2',cursive;font-size:1.05rem;font-weight:800;color:var(--primary);line-height:1.3;}
+.progress-bar-wrap{width:100%;max-width:680px;background:var(--primary-clair);border-radius:99px;height:10px;margin-bottom:18px;overflow:hidden;}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--primary),var(--primary2));border-radius:99px;transition:width .5s ease;}
+.steps-indicator{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;justify-content:center;}
+.step-dot{width:34px;height:34px;border-radius:50%;background:var(--primary-clair);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;color:var(--primary2);transition:all .4s;border:2px solid transparent;cursor:pointer;user-select:none;}
+.step-dot:hover{border-color:var(--primary2);}
+.step-dot.active{background:var(--primary);color:#fff;border-color:var(--primary);transform:scale(1.15);box-shadow:0 0 0 4px var(--primary-clair);}
+.step-dot.done{background:var(--vert);color:#fff;border-color:var(--vert);}
+.card{background:var(--card);border-radius:20px;padding:26px 24px;max-width:680px;width:100%;min-height:360px;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 4px 24px rgba(22,101,52,.10);position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--primary),var(--primary2));border-radius:20px 20px 0 0;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn .4s ease both;}
+@keyframes pop{0%{transform:scale(.8);opacity:0}70%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .45s ease both;}
+.step-title{font-family:'Baloo 2',cursive;font-size:1.15rem;font-weight:800;color:var(--cote);text-align:center;line-height:1.3;}
+.step-text{font-size:.97rem;line-height:1.7;text-align:left;max-width:580px;width:100%;}
+.pourquoi{background:var(--teal-clair);border-left:4px solid var(--teal);border-radius:10px;padding:12px 15px;font-size:.92rem;font-weight:600;color:#134e4a;line-height:1.6;max-width:580px;width:100%;}
+.pq-lead{font-family:'Baloo 2',cursive;font-weight:800;color:var(--teal);}
+.info{border-radius:12px;padding:12px 16px;font-weight:600;font-size:.92rem;line-height:1.6;max-width:580px;width:100%;}
+.info.primary{background:var(--primary-clair);border-left:4px solid var(--primary);color:var(--cote);}
+.info.vert{background:var(--vert-clair);border-left:4px solid var(--vert);color:#14532d;}
+.info.bleu{background:var(--bleu-clair);border-left:4px solid var(--bleu);color:#1e3a5f;}
+.info.violet{background:var(--violet-clair);border-left:4px solid var(--violet);color:#4c1d95;}
+.info.orange{background:var(--orange-clair);border-left:4px solid var(--orange);color:#7c2d12;}
+.definition{background:#eef2ff;border-left:4px solid #4f46e5;border-radius:10px;padding:12px 16px;font-size:.92rem;font-weight:600;line-height:1.6;color:#312e81;max-width:580px;width:100%;}
+.def-lead{font-family:'Baloo 2',cursive;font-weight:800;color:#4f46e5;display:block;margin-bottom:4px;}
+.propriete{background:#f0fdfa;border-left:4px solid #0d9488;border-radius:10px;padding:12px 16px;font-size:.92rem;font-weight:600;line-height:1.6;color:#134e4a;max-width:580px;width:100%;}
+.prop-lead{font-family:'Baloo 2',cursive;font-weight:800;color:#0d9488;display:block;margin-bottom:4px;}
+.propriete .ligne{display:block;}
+.etapes{display:flex;flex-direction:column;gap:10px;max-width:580px;width:100%;text-align:left;}
+.etape{display:flex;align-items:flex-start;gap:11px;}
+.etape-num{min-width:24px;height:24px;border-radius:50%;background:var(--primary);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-family:'Baloo 2',cursive;
+  font-weight:800;font-size:.8rem;flex-shrink:0;margin-top:1px;}
+.etape-txt{flex:1;line-height:1.55;}
+.liste-simple{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;max-width:580px;width:100%;text-align:left;font-size:.97rem;line-height:1.55;}
+.duo{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;max-width:580px;width:100%;}
+.duo figure{margin:0;flex:1 1 150px;max-width:230px;}
+.exemple-bloc{border:1.5px solid #e0e7ff;background:#f8faff;border-radius:16px;padding:14px 16px 12px;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:580px;width:100%;}
+.exemple-bloc figure{margin:0;}
+.duo-blocs{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;max-width:600px;width:100%;}
+.duo-blocs .exemple-bloc{flex:1 1 240px;max-width:270px;}
+.type-label{font-family:'Baloo 2',cursive;font-weight:800;color:var(--primary);font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;align-self:flex-start;}
+.compare-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;max-width:580px;width:100%;}
+.compare-row .info{flex:1 1 240px;max-width:270px;}
+figure{text-align:center;width:100%;}
+svg{max-width:100%;height:auto;overflow:visible;}
+figcaption{font-size:.85rem;color:var(--gris);margin-top:1px;line-height:1.3;}
+.cap-lead{display:block;color:var(--texte);font-size:.85rem;}
+.cle{color:var(--cote);font-weight:700;}
+.prop-oui{color:#14532d;}
+.prop-oui::marker{color:#16a34a;}
+.prop-non{color:#7f1d1d;}
+.prop-non::marker{color:#dc2626;}
+.toujours{font-weight:800;color:#15803d;background:#dcfce7;padding:0 4px;border-radius:5px;white-space:nowrap;}
+.pas-toujours{font-weight:800;color:#b91c1c;background:#fee2e2;padding:0 4px;border-radius:5px;white-space:nowrap;}
+.mot-bleu{color:var(--fig-bleu);font-weight:700;}
+.mot-orange{color:var(--orange);font-weight:700;}
+.mot-defini{color:#4f46e5;font-weight:800;font-size:1.08em;}
+.rep{opacity:0;transition:opacity .3s ease;max-width:580px;width:100%;text-align:center;font-size:.95rem;line-height:1.7;}
+.rep.on{opacity:1;}
+.btn-complete{border:2px solid var(--teal);background:var(--teal-clair);color:var(--teal);font-family:'Baloo 2',cursive;font-size:1rem;font-weight:700;border-radius:10px;padding:10px 22px;cursor:pointer;transition:all .2s;}
+.btn-complete:hover{background:var(--teal);color:#fff;}
+.btn-complete:disabled{opacity:.45;cursor:default;}
+.btn-anim{border:2px solid var(--violet);background:var(--violet-clair);color:var(--violet);font-family:'Baloo 2',cursive;font-size:.95rem;font-weight:700;border-radius:10px;padding:9px 20px;cursor:pointer;transition:all .2s;}
+.btn-anim:hover{background:var(--violet);color:#fff;}
+.recap-list{display:flex;flex-direction:column;gap:12px;width:100%;max-width:580px;}
+.recap-item{display:flex;gap:12px;align-items:flex-start;background:#f8faff;border-radius:12px;padding:11px 16px;border-left:4px solid transparent;text-align:left;font-size:.92rem;line-height:1.55;}
+.bilan-sous{margin-top:6px;gap:3px;font-size:.92rem;}
+.recap-num{min-width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Baloo 2',cursive;font-weight:800;font-size:.9rem;color:#fff;flex-shrink:0;}
+.nav{display:flex;align-items:center;justify-content:space-between;max-width:680px;width:100%;margin-top:20px;gap:12px;}
+.btn-nav{font-family:'Baloo 2',cursive;font-weight:700;font-size:1rem;border:none;border-radius:12px;padding:11px 22px;cursor:pointer;transition:all .25s;}
+.btn-prev{background:var(--primary-clair);color:var(--primary);}
+.btn-prev:hover{background:var(--primary);color:#fff;}
+.btn-prev:disabled{opacity:.35;cursor:default;}
+.btn-next{background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;}
+.btn-next:hover{opacity:.9;}
+.step-counter{font-family:'Baloo 2',cursive;font-weight:700;color:var(--primary);font-size:.95rem;white-space:nowrap;}
+.anim-txt{width:100%;max-width:560px;display:flex;flex-direction:column;gap:4px;text-align:left;font-size:.95rem;line-height:1.55;}
+.anim-txt>div{min-height:1.55em;}
+.l-hyp{color:var(--texte);font-weight:600;}
+.l-conc{color:#15803d;font-weight:800;}
+.anim-desc{display:none;margin-top:10px;padding:10px 14px;border:2px solid var(--primary);background:var(--primary-clair);
+  border-radius:10px;color:#14532d;font-weight:800;font-size:1rem;text-align:center;min-height:auto;}
+.objectif{max-width:580px;width:100%;background:#fef3c7;border-left:4px solid #f59e0b;border-radius:8px;
+  padding:9px 14px;font-weight:800;color:#78350f;line-height:1.5;text-align:left;}
+/* ---- ajouts propres aux capsules de symétrie ---- */
+.fig-zone{display:flex;justify-content:center;width:100%;}
+.fig-zone svg{display:block;width:100%;height:auto;}
+.tr{stroke-dasharray:1;stroke-dashoffset:1;animation:dash .9s ease forwards;}
+@keyframes dash{to{stroke-dashoffset:0}}
+.ap{animation:apIn .6s ease both;}
+@keyframes apIn{from{opacity:0}to{opacity:1}}
+.legende{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;font-size:.85rem;font-weight:700;color:var(--texte);}
+.legende span{display:inline-flex;align-items:center;gap:6px;}
+.legende i{display:inline-block;width:22px;height:0;border-top:4px solid;}
+.grille-figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:580px;width:100%;}
+.grille-figs .exemple-bloc{max-width:none;padding:10px 10px 8px;gap:6px;}
+.nb{font-family:'Baloo 2',cursive;font-weight:800;font-size:1rem;color:var(--cote);min-height:1.5em;text-align:center;}
+.zone-msg{min-height:3.2em;width:100%;max-width:560px;text-align:center;font-weight:800;color:#14532d;font-size:.97rem;line-height:1.5;}
+.etape-txt b{color:var(--cote);}
+.mot-or{color:#b45309;font-weight:800;}
+.mot-bl{color:#0072b2;font-weight:800;}
+.mot-axe{color:#111827;font-weight:800;}
+.exemple-bloc figure svg{display:block;margin:0 auto;max-width:360px;width:100%;height:auto;}
+.etape{transition:opacity .4s ease;}
+.etape.att{opacity:0;}
+.note{display:block;font-size:.84rem;font-weight:400;color:#64748b;line-height:1.45;margin-top:2px;}
+.verdict{font-family:'Baloo 2',cursive;font-weight:800;font-size:.86rem;text-align:center;line-height:1.2;}
+.grille-figs .exemple-bloc{gap:0;}
+.verdict.oui{color:#15803d;}
+.verdict.non{color:#b91c1c;}
+.grille-figs .seul{grid-column:1 / -1;width:calc(50% - 6px);justify-self:center;}
+.hat{display:inline-block;position:relative;white-space:nowrap;}
+.hat::after{content:"";position:absolute;left:4%;width:92%;top:0;height:5px;background:currentColor;clip-path:polygon(0 100%,50% 0,100% 100%,90% 100%,50% 40%,10% 100%);}
+.exemple-bloc figure svg#fig{max-width:500px;}
+.exemple-bloc figure svg#sch{max-width:270px;}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-row">
+    <div class="badge-code">G22</div>
+    <div class="tache-label">Construire un triangle connaissant des longueurs et des angles</div>
+  </div>
+</header>
+<div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+<div class="steps-indicator" id="stepsIndicator"></div>
+<div class="card" id="card"></div>
+<div class="nav">
+  <button class="btn-nav btn-prev" id="btnPrev">← Retour</button>
+  <span class="step-counter" id="counter"></span>
+  <button class="btn-nav btn-next" id="btnNext">Suivant →</button>
+</div>
+
+<script>
+/* =========================================================================
+   G22 — Construire un triangle connaissant des longueurs et des angles.
+   Pages : pourquoi, deux côtés et l'angle compris, un côté et deux angles,
+   un angle à calculer d'abord, deux côtés et un angle non compris, bilan.
+   Instruments en gris neutre : règle graduée, rapporteur, compas.
+   ========================================================================= */
+const TRI='#1f2937', DEMI='#0072b2', ARC='#7c3aed', COTE='#00795A', GR='#6b7280', TX='#334155';
+const GRAD=['#2563eb','#7c3aed','#c026d3','#e11d48'];
+const $=id=>document.getElementById(id);
+const f1=x=>(+x).toFixed(1);
+
+/* ---- géométrie ---- */
+const dv=deg=>{ const a=deg*Math.PI/180; return [Math.cos(a), Math.sin(a)]; };
+const av=(P,u,k)=>[P[0]+u[0]*k, P[1]+u[1]*k];
+const pc=(O,R,deg)=>av(O,dv(deg),R);
+const mid=(P,Q)=>[(P[0]+Q[0])/2,(P[1]+Q[1])/2];
+const dist=(P,Q)=>Math.hypot(Q[0]-P[0],Q[1]-P[1]);
+const unit=(P,Q)=>{ const L=dist(P,Q)||1; return [(Q[0]-P[0])/L,(Q[1]-P[1])/L]; };
+const entre=(P,Q,t)=>[P[0]+(Q[0]-P[0])*t, P[1]+(Q[1]-P[1])*t];
+const angle=(O,P)=>Math.atan2(P[1]-O[1],P[0]-O[0])*180/Math.PI;
+const sin=d=>Math.sin(d*Math.PI/180);
+
+/* ---- dessin ---- */
+function ln(a,b,col,w,dash){
+  return '<line x1="'+f1(a[0])+'" y1="'+f1(a[1])+'" x2="'+f1(b[0])+'" y2="'+f1(b[1])+'" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';
+}
+const trace=(a,b,k,col,w)=>k<=0?'':ln(a,entre(a,b,k),col,w);
+function chemin(pts,col,w){
+  return '<path d="'+pts.map((p,k)=>(k?'L':'M')+f1(p[0])+','+f1(p[1])).join(' ')+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round"/>';
+}
+function arc(O,R,a0,a1,col,w){
+  if(a1===a0) return '';
+  const n=Math.max(2,Math.ceil(Math.abs(a1-a0)/3));
+  return chemin(Array.from({length:n+1},(_,k)=>pc(O,R,a0+(a1-a0)*k/n)),col,w);
+}
+function croix(P,col,t){
+  t=t||3.4;
+  const d=(w,c)=>'<path d="M'+f1(P[0]-t)+','+f1(P[1]-t)+' L'+f1(P[0]+t)+','+f1(P[1]+t)+' M'+f1(P[0]-t)+','+f1(P[1]+t)+' L'+f1(P[0]+t)+','+f1(P[1]-t)+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" fill="none"/>';
+  return d(3.4,'#fff')+d(1.5,col);
+}
+function tx(P,txt,col,size){
+  return '<text x="'+f1(P[0])+'" y="'+f1(P[1])+'" text-anchor="middle" dominant-baseline="central" font-family="Nunito,sans-serif" font-size="'+(size||11)+'" font-weight="800" fill="'+(col||TX)+'" paint-order="stroke" stroke="#fff" stroke-width="3">'+txt+'</text>';
+}
+/* étiquette posée à d unités de P, à l'opposé du point C */
+const ext=(P,C,d,txt,col,size)=>tx(av(P,unit(C,P),d),txt,col,size);
+/* point qui « pope » */
+function pop(P,k,h){
+  if(k<=0) return '';
+  const z=k>=1?1:1+2.7*Math.pow(k-1,3)+1.7*Math.pow(k-1,2);
+  return '<g transform="translate('+f1(P[0])+' '+f1(P[1])+') scale('+z.toFixed(3)+') translate('+f1(-P[0])+' '+f1(-P[1])+')">'+h+'</g>';
+}
+const voile=(o,h)=>o<=0?'':'<g opacity="'+Math.min(1,o).toFixed(2)+'">'+h+'</g>';
+/* flèche vers un point, avec son nom à la base */
+function fleche(de,P,txt){
+  const u=unit(de,P), v=[-u[1],u[0]], au=av(P,u,-9), b=av(au,u,-8);
+  return ln(de,au,TX,1.2)+chemin([av(b,v,3.8),au,av(b,v,-3.8)],TX,1.2)+tx([de[0],de[1]-9],txt,TX,10.5);
+}
+
+/* ---- instruments (gris neutre) ---- */
+/* règle graduée posée à partir de A, direction u, corps du côté d ; c = longueur d'1 cm */
+function regle(A,u,d,c,cmMax){
+  const a=av(A,u,-9), b=av(A,u,cmMax*c+9);
+  const pts=[a,b,av(b,d,24),av(a,d,24)].map(p=>f1(p[0])+','+f1(p[1])).join(' ');
+  let s='<polygon points="'+pts+'" fill="rgba(148,163,184,.30)" stroke="#64748b" stroke-width="1.1"/>';
+  for(let k=0;k<=cmMax*10;k++){
+    const g=av(A,u,k*c/10);
+    s+=ln(g,av(g,d,k%10===0?8:k%5===0?6:3.5),'#64748b',.6);
+    if(k%10===0) s+='<text x="'+f1(av(g,d,16)[0])+'" y="'+f1(av(g,d,16)[1])+'" text-anchor="middle" dominant-baseline="central" font-family="Nunito,sans-serif" font-size="8" font-weight="700" fill="#475569">'+(k/10)+'</text>';
+  }
+  return s;
+}
+/* rapporteur : centre V, zéro dans la direction a0, graduations dans le sens s (+1 ou -1) */
+const RR=92;
+function rapporteur(V,a0,s){
+  const bas=dv(a0-90*s), P=d=>pc(V,RR,a0+s*d);
+  const contour=Array.from({length:61},(_,k)=>P(k*3));
+  contour.push(av(P(180),bas,10), av(P(0),bas,10));
+  let h='<path d="'+contour.map((p,k)=>(k?'L':'M')+f1(p[0])+','+f1(p[1])).join(' ')+' Z" fill="rgba(148,163,184,.26)" stroke="#64748b" stroke-width="1.1" stroke-linejoin="round"/>';
+  for(let d=0;d<=180;d+=5){
+    h+=ln(P(d),pc(V,RR-(d%10===0?8:4.5),a0+s*d),'#64748b',.7);
+    if(d%10===0){
+      const T=pc(V,RR-15,a0+s*d);
+      h+='<text x="'+f1(T[0])+'" y="'+f1(T[1])+'" text-anchor="middle" dominant-baseline="central" font-family="Nunito,sans-serif" font-size="6.8" font-weight="700" fill="#475569">'+d+'</text>';
+    }
+  }
+  h+=ln(P(0),P(180),'#64748b',.7)+ln(V,av(V,bas,-13),'#475569',1);
+  return h;
+}
+/* points occupés par le rapporteur (pour le cadrage) */
+const rapPts=(V,a0,s)=>[0,45,90,135,180].map(d=>pc(V,RR+12,a0+s*d)).concat([av(V,dv(a0-90*s),12)]);
+/* compas : pointe sèche en C, mine en M ; L = longueur des branches (fixe si on change l'écartement) */
+function compas(C,M,sens,L){
+  const r=dist(C,M), h=Math.sqrt(Math.max((L=L||r*.5+30)*L-r*r/4,0));
+  const ux=(M[0]-C[0])/r, uy=(M[1]-C[1])/r, g=sens||1, S=[(C[0]+M[0])/2+uy*h*g,(C[1]+M[1])/2-ux*h*g];
+  const T=[S[0]+(S[0]-(C[0]+M[0])/2)/h*16, S[1]+(S[1]-(C[1]+M[1])/2)/h*16];
+  return ln(S,C,'#475569',2.4)+ln(S,M,'#475569',2.4)+ln(S,T,'#475569',3.8)
+    +ln(entre(M,S,.2),M,'#94a3b8',3.8)
+    +'<circle cx="'+f1(S[0])+'" cy="'+f1(S[1])+'" r="4.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.6"/>';
+}
+function teteCompas(C,M,sens,L){
+  const r=dist(C,M), h=Math.sqrt(Math.max((L=L||r*.5+30)*L-r*r/4,0)), u=unit(C,M);
+  return av(mid(C,M),[u[1]*sens,-u[0]*sens],h+18);
+}
+function cadre(pts,m){
+  const x=pts.map(p=>p[0]), y=pts.map(p=>p[1]);
+  const x0=Math.min(...x)-m, y0=Math.min(...y)-m;
+  return [x0,y0,Math.max(...x)+m-x0,Math.max(...y)+m-y0].map(f1).join(' ');
+}
+const svg=(id,vb,label,inner)=>'<svg'+(id?' id="'+id+'"':'')+' viewBox="'+vb+'" role="img" aria-label="'+label+'">'+inner+'</svg>';
+
+/* ---- animation : un « jeton » par lancement ---- */
+let animToken=0;
+function pause(ms,tok){ return new Promise(res=>setTimeout(()=>res(tok===animToken),ms)); }
+function tween(ms,fn,tok){
+  return new Promise(res=>{
+    const t0=performance.now();
+    function f(now){
+      if(tok!==animToken) return res(false);
+      const u=Math.max(0,Math.min(1,(now-t0)/ms)); fn(u);
+      if(u<1) requestAnimationFrame(f); else res(true);
+    }
+    requestAnimationFrame(f);
+  });
+}
+const doux=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+function va(obj,cle,fin,ms,maj,tok){
+  const de=obj[cle];
+  return tween(ms,u=>{ obj[cle]=de+(fin-de)*doux(u); maj(); },tok);
+}
+const liste=consignes=>'<div class="etapes">'+consignes.map((t,k)=>
+  '<div class="etape att" id="e'+(k+1)+'"><div class="etape-num" style="background:'+GRAD[k%4]+'">'+(k+1)+'</div><div class="etape-txt">'+t+'</div></div>').join('')+'</div>';
+function montre(k){ const e=$('e'+k); if(e) e.classList.remove('att'); }
+function cache(){ document.querySelectorAll('.etape').forEach(e=>e.classList.add('att')); }
+
+/* ===================== les quatre constructions =========================
+   P, Q : extrémités du côté tracé en premier ; R : troisième sommet.
+   rapQ : angle en Q (2 angles) ; long : [PR] (angle compris) ;
+   rayon : [QR] au compas (angle non compris).                              */
+function figure(c){
+  const th=c.th, cm=c.cm, P=[0,0], Q=pc(P,c.base*cm,th);
+  let PR;
+  if(c.long) PR=c.long;
+  else if(c.angQ) PR=c.base*sin(c.angQ)/sin(180-c.angP-c.angQ);
+  else PR=c.base*Math.cos(c.angP*Math.PI/180)+Math.sqrt(c.rayon*c.rayon-Math.pow(c.base*sin(c.angP),2));
+  const R=pc(P,PR*cm,th-c.angP);
+  const g={c,P,Q,R,PR,G:[(P[0]+Q[0]+R[0])/3,(P[1]+Q[1]+R[1])/3]};
+  /* les angles à reporter au rapporteur */
+  g.ang=[{V:P,a0:th,s:-1,val:c.angP}];
+  if(c.angQ) g.ang.push({V:Q,a0:th+180,s:1,val:c.angQ});
+  g.ang.forEach(a=>{
+    a.dir=a.a0+a.s*a.val;
+    a.mark=pc(a.V,RR+9,a.dir);
+    a.fin=pc(a.V,Math.max(dist(a.V,R)+30,RR+30)+(c.long?14:0),a.dir);
+  });
+  const bas=dv(th+90);
+  const pts=[P,Q,R,av(P,bas,28),av(Q,bas,28),[c.fl[0]+R[0],c.fl[1]+R[1]-16]];
+  g.ang.forEach(a=>pts.push(a.fin,...rapPts(a.V,a.a0,a.s),av(a.V,dv(a.a0-90*a.s),44)));
+  if(c.long){ const u=dv(th-c.angP), d=[u[1],-u[0]]; pts.push(av(av(P,u,(c.long+1)*cm+9),d,24), av(P,d,24)); }
+  if(c.rayon){
+    g.aR=angle(Q,R); g.r=c.rayon*cm;
+    g.br=g.r*.5+30;                                   /* branches du compas */
+    [-15,15].forEach(k=>pts.push(teteCompas(Q,pc(Q,g.r,g.aR+k),-1,g.br), pc(Q,g.r,g.aR+k)));
+    pts.push(teteCompas(Q,pc(Q,2*cm,g.aR-15),-1,g.br));
+  }
+  g.vb=cadre(pts,10);
+  g.sch=croquis(g);
+  return g;
+}
+/* ---- schéma à main levée : même allure que la figure, en un peu déformé ---- */
+function croquis(g){
+  const T=[g.P,g.Q,g.R], x=T.map(p=>p[0]), y=T.map(p=>p[1]);
+  const k=Math.min(150/(Math.max(...x)-Math.min(...x)), 86/(Math.max(...y)-Math.min(...y)));
+  const pts=T.map(p=>[p[0]*k,p[1]*k]);
+  pts[1]=[pts[1][0],pts[1][1]+4]; pts[2]=[pts[2][0]+9,pts[2][1]+5];
+  const cx=(pts[0][0]+pts[1][0]+pts[2][0])/3;
+  const bord=pts.slice(), calc=[cx,Math.max(...pts.map(p=>p[1]))+38];
+  if(g.c.inc!==undefined) bord.push([cx,calc[1]-6]);
+  const xs=pts.map(p=>p[0]), milieu=(Math.min(...xs)+Math.max(...xs))/2;
+  bord.push([milieu-105,pts[0][1]],[milieu+105,pts[0][1]]);   /* même largeur partout : même taille de lettres */
+  return {pts,calc,vb:cadre(bord,22)};
+}
+function schema(g,st){
+  const T=g.sch.pts, G=[(T[0][0]+T[1][0]+T[2][0])/3,(T[0][1]+T[1][1]+T[2][1])/3];
+  const main=(a,b,k)=>{ const m=mid(a,b), u=unit(a,b); return '<path d="M'+f1(a[0])+','+f1(a[1])+' Q'+f1(m[0]-u[1]*k)+','+f1(m[1]+u[0]*k)+' '+f1(b[0])+','+f1(b[1])+'" fill="none" stroke="'+TRI+'" stroke-width="1.5" stroke-linecap="round"/>'; };
+  /* angle au sommet v : arc et texte sur la bissectrice */
+  const angleS=(v,txt,col,size)=>{
+    const S=T[v], A=T[(v+1)%3], B=T[(v+2)%3], a=angle(S,A), d=((angle(S,B)-a+540)%360)-180;
+    return arc(S,17,a,a+d,col,1.4)+tx(pc(S,31,a+d/2),txt,col,size);
+  };
+  let h=voile(st.sk,main(T[0],T[1],4)+main(T[1],T[2],-4)+main(T[2],T[0],4)
+    +T.map((S,k)=>ext(S,G,13,g.c.n[k],TRI,12)).join(''));
+  g.c.marks.forEach((m,k)=>{
+    if(m.a!==undefined) h+=pop(T[m.a],st.m[k],angleS(m.a,m.t,DEMI,11));
+    else{ const M=mid(T[m.s[0]],T[m.s[1]]); h+=pop(M,st.m[k],ext(M,G,14,m.t,TX,11)); }
+  });
+  const v=g.c.inc;
+  if(v!==undefined){
+    if(st.rep<=0) h+=pop(T[v],st.q,angleS(v,'?','#dc2626',16));
+    else h+=pop(T[v],st.rep,angleS(v,g.c.rep,'#16a34a',12.5));
+    h+=pop(g.sch.calc,st.calc,tx(g.sch.calc,g.c.calcul,'#15803d',12.5));
+  }
+  return h;
+}
+const etatSch=g=>({sk:0,m:g.c.marks.map(()=>0),q:0,calc:0,rep:0});
+const etatFig=g=>({reg:0,base:0,ptQ:0,lb:0,
+  a:g.ang.map(()=>({op:0,gl:0,zero:0,lec:0,mark:0,demi:0,code:0})),
+  reg2:0,rayon:0,ouv:2,op:0,cmp:null,arc:0,ptR:0,fl:0,s1:0,s2:0,l1:0,l2:0});
+const virg=x=>String(x).replace('.',',')+' cm';
+function sceneFig(g,st){
+  const {c,P,Q,R,G}=g, th=c.th, cm=c.cm, bas=dv(th+90);
+  let h='';
+  h+=voile(st.reg,regle(P,dv(th),bas,cm,c.base+1));
+  /* demi-droites, arc au compas, puis côtés du triangle */
+  g.ang.forEach((a,k)=>{ h+=trace(a.V,a.fin,st.a[k].demi,DEMI,1.1); });
+  if(c.rayon && st.arc>0) h+=arc(Q,g.r,g.aR-15,g.aR-15+30*st.arc,ARC,1.1);
+  h+=trace(P,Q,st.base,TRI,1.9);
+  h+=trace(P,R,st.s1,TRI,1.9)+trace(Q,R,st.s2,TRI,1.9);
+  /* codage des angles et repères du rapporteur */
+  g.ang.forEach((a,k)=>{
+    const e=st.a[k];
+    h+=voile(e.code,arc(a.V,22,a.a0,a.dir,DEMI,1.4)+tx(pc(a.V,36,a.a0+a.s*a.val/2),a.val+'°',DEMI,10.5));
+    h+=voile(1-e.code,pop(a.mark,e.mark,croix(a.mark,DEMI,2.8)));
+  });
+  /* longueurs */
+  const nb=av(mid(P,Q),bas,13);
+  h+=voile(st.lb,tx(nb,virg(c.base),TX,11));
+  if(c.long) h+=voile(st.l1,ext(mid(P,R),G,15,virg(c.long),TX));
+  if(c.rayon) h+=voile(st.l2,ext(mid(Q,R),G,17,virg(c.rayon),TX));
+  /* sommets */
+  h+=croix(P,TRI)+ext(P,G,13,c.n[0],TRI,12);
+  h+=pop(Q,st.ptQ,croix(Q,TRI)+ext(Q,G,13,c.n[1],TRI,12));
+  h+=pop(R,st.ptR,croix(R,TRI)+ext(R,G,13,c.n[2],TRI,12));
+  /* instruments */
+  g.ang.forEach((a,k)=>{
+    const e=st.a[k];
+    if(e.op<=0) return;
+    const V=av(a.V,dv(a.a0-90*a.s),34*(1-e.gl));
+    let r=rapporteur(V,a.a0,a.s);
+    r+=pop(pc(V,RR-15,a.a0),e.zero,tx(pc(V,RR-15,a.a0),'0',DEMI,11));
+    if(e.lec>0){
+      r+=arc(V,RR-30,a.a0,a.a0+a.s*a.val*e.lec,DEMI,2.2);
+      r+=tx(pc(V,RR-42,a.a0+a.s*a.val*e.lec),Math.round(a.val*e.lec)+'°',DEMI,11);
+    }
+    h+=voile(e.op,r)+voile(e.op,pop(a.mark,e.mark,croix(a.mark,DEMI,3.4)));
+  });
+  if(c.long && st.reg2>0){
+    const u=dv(th-c.angP);
+    h+=voile(st.reg2,regle(P,u,[u[1],-u[0]],cm,c.long+1))+pop(R,st.ptR,croix(R,TRI));
+  }
+  if(st.rayon>0){
+    const E=pc(Q,st.ouv*cm,g.aR-15);
+    h+=voile(st.rayon,ln(Q,E,ARC,1,'4 4')+tx(av(mid(Q,E),dv(g.aR+75),14),virg(Math.round(st.ouv*10)/10),ARC,13));
+  }
+  if(st.cmp) h+=voile(st.op,compas(st.cmp[0],st.cmp[1],-1,g.br));
+  h+=voile(st.fl,fleche([R[0]+c.fl[0],R[1]+c.fl[1]],R,'troisième sommet'));
+  return h;
+}
+
+/* ---- morceaux d'animation ---- */
+async function faireBase(st,maj,tok){
+  return await va(st,'reg',1,600,maj,tok) && await pause(300,tok)
+    && await va(st,'base',1,1200,maj,tok) && await va(st,'ptQ',1,450,maj,tok)
+    && await va(st,'lb',1,400,maj,tok) && await pause(500,tok)
+    && await va(st,'reg',0,500,maj,tok) && await pause(300,tok);
+}
+async function faireAngle(e,v,maj,tok){
+  return await tween(900*v,u=>{ e.op=doux(u); e.gl=doux(u); maj(); },tok) && await pause(600*v,tok)
+    && await va(e,'zero',1,450*v,maj,tok) && await pause(800*v,tok)
+    && await va(e,'lec',1,1500*v,maj,tok) && await pause(400*v,tok)
+    && await va(e,'mark',1,450*v,maj,tok) && await pause(900*v,tok)
+    && await va(e,'op',0,600*v,maj,tok)
+    && await va(e,'demi',1,1000*v,maj,tok) && await va(e,'code',1,450*v,maj,tok) && await pause(500*v,tok);
+}
+async function sommet(st,maj,tok){
+  return await va(st,'ptR',1,500,maj,tok) && await pause(300,tok) && await va(st,'fl',1,600,maj,tok) && await pause(900,tok);
+}
+async function cotes(st,maj,tok){
+  return await va(st,'s1',1,700,maj,tok) && await va(st,'s2',1,700,maj,tok);
+}
+
+/* ---- les quatre figures (marks : mesures placées sur le schéma) ---- */
+const F2=figure({n:['A','B','C'],th:-8,cm:36,base:6,angP:50,long:4,fl:[78,-4],
+  marks:[{s:[0,1],t:'6 cm'},{s:[0,2],t:'4 cm'},{a:0,t:'50°'}]});
+const F3=figure({n:['D','E','F'],th:7,cm:36,base:6,angP:40,angQ:65,fl:[-66,-14],
+  marks:[{s:[0,1],t:'6 cm'},{a:0,t:'40°'},{a:1,t:'65°'}]});
+const F4=figure({n:['G','H','I'],th:-6,cm:36,base:5,angP:70,angQ:50,fl:[68,-10],
+  marks:[{s:[0,1],t:'5 cm'},{a:0,t:'70°'},{a:2,t:'60°'}],inc:1,rep:'50°',calcul:'180° − 70° − 60° = 50°'});
+const F5=figure({n:['K','L','M'],th:4,cm:33,base:5,angP:60,rayon:6,fl:[-70,-8],
+  marks:[{s:[0,1],t:'5 cm'},{a:0,t:'60°'},{s:[1,2],t:'6 cm'}]});
+
+/* étape 1 de chaque construction : le schéma, puis on descend vers le dessin */
+async function faireSchema(g,sk,tok){
+  const maj=()=>{ $('sch').innerHTML=schema(g,sk); };
+  if(!await va(sk,'sk',1,900,maj,tok) || !await pause(300,tok)) return false;
+  for(let k=0;k<sk.m.length;k++) if(!await va(sk.m,k,1,450,maj,tok) || !await pause(450,tok)) return false;
+  if(g.c.inc!==undefined && !await va(sk,'q',1,450,maj,tok)) return false;
+  return await pause(900,tok);
+}
+const versDessin=()=>$('fig').scrollIntoView({block:'nearest',behavior:'smooth'});
+function preparer(g){
+  const sk=etatSch(g), st=etatFig(g), maj=()=>{ $('fig').innerHTML=sceneFig(g,st); };
+  cache(); $('sch').innerHTML=schema(g,sk); maj();
+  return {sk,st,maj};
+}
+
+async function jouer2(tok){
+  const g=F2, {sk,st,maj}=preparer(g);
+  if(!await pause(700,tok)) return;
+  montre(1);
+  if(!await faireSchema(g,sk,tok)) return;
+  montre(2); versDessin();
+  if(!await faireBase(st,maj,tok)) return;
+  montre(3);
+  if(!await faireAngle(st.a[0],1,maj,tok)) return;
+  montre(4); versDessin();
+  if(!await va(st,'reg2',1,700,maj,tok) || !await pause(600,tok)) return;
+  if(!await va(st,'ptR',1,500,maj,tok) || !await pause(900,tok)) return;
+  if(!await va(st,'reg2',0,600,maj,tok) || !await va(st,'s1',1,600,maj,tok) || !await va(st,'l1',1,400,maj,tok)) return;
+  if(!await va(st,'fl',1,600,maj,tok) || !await pause(1200,tok)) return;
+  await va(st,'s2',1,900,maj,tok);
+}
+async function jouer3(tok){
+  const g=F3, {sk,st,maj}=preparer(g);
+  if(!await pause(700,tok)) return;
+  montre(1);
+  if(!await faireSchema(g,sk,tok)) return;
+  montre(2); versDessin();
+  if(!await faireBase(st,maj,tok)) return;
+  montre(3);
+  if(!await faireAngle(st.a[0],.9,maj,tok)) return;
+  if(!await faireAngle(st.a[1],.8,maj,tok)) return;
+  montre(4); versDessin();
+  if(!await sommet(st,maj,tok)) return;
+  await cotes(st,maj,tok);
+}
+async function jouer4(tok){
+  const g=F4, {sk,st,maj}=preparer(g), majS=()=>{ $('sch').innerHTML=schema(g,sk); };
+  if(!await pause(700,tok)) return;
+  montre(1);
+  if(!await faireSchema(g,sk,tok)) return;
+  montre(2);
+  if(!await va(sk,'calc',1,600,majS,tok) || !await pause(1200,tok)) return;
+  if(!await va(sk,'rep',1,600,majS,tok) || !await pause(1200,tok)) return;
+  montre(3); versDessin();
+  if(!await faireBase(st,maj,tok)) return;
+  if(!await faireAngle(st.a[0],.8,maj,tok)) return;
+  if(!await faireAngle(st.a[1],.8,maj,tok)) return;
+  montre(4); versDessin();
+  if(!await sommet(st,maj,tok)) return;
+  await cotes(st,maj,tok);
+}
+async function jouer5(tok){
+  const g=F5, {sk,st,maj}=preparer(g);
+  if(!await pause(700,tok)) return;
+  montre(1);
+  if(!await faireSchema(g,sk,tok)) return;
+  montre(2); versDessin();
+  if(!await faireBase(st,maj,tok)) return;
+  if(!await faireAngle(st.a[0],.9,maj,tok)) return;
+  montre(3); versDessin();
+  /* le compas apparaît trop fermé, pointe en L, puis on l'écarte jusqu'à 6 cm */
+  const a0=g.aR-15, ouvrir=()=>{ st.cmp=[g.Q,pc(g.Q,st.ouv*g.c.cm,a0)]; maj(); };
+  ouvrir();
+  if(!await va(st,'op',1,700,maj,tok) || !await va(st,'rayon',1,500,maj,tok) || !await pause(900,tok)) return;
+  if(!await va(st,'ouv',g.c.rayon,2800,ouvrir,tok) || !await pause(1300,tok)) return;
+  if(!await va(st,'rayon',0,400,maj,tok)) return;
+  if(!await tween(1800,u=>{ st.arc=doux(u); st.cmp=[g.Q,pc(g.Q,g.r,a0+30*st.arc)]; maj(); },tok)) return;
+  if(!await pause(500,tok) || !await va(st,'op',0,600,maj,tok)) return;
+  montre(4); versDessin();
+  if(!await sommet(st,maj,tok)) return;
+  if(!await cotes(st,maj,tok)) return;
+  await va(st,'l2',1,500,maj,tok);
+}
+
+/* ---- bilan : un côté de l'angle fixe sur le zéro, l'autre tourne en boucle ---- */
+function rapBilan(a){
+  const V=[0,0];
+  return rapporteur(V,0,-1)
+    +ln(V,pc(V,RR+18,0),TRI,2)+ln(V,pc(V,RR+18,-a),DEMI,2)
+    +tx(pc(V,RR-15,0),'0',DEMI,11)
+    +arc(V,30,0,-a,DEMI,1.8)+tx(pc(V,50,-a/2),Math.round(a)+'°',DEMI,13)
+    +croix(V,TRI);
+}
+function boucle(tok){
+  const t0=performance.now();
+  (function f(now){
+    const el=$('rapAnim');
+    if(tok!==animToken || !el) return;
+    el.innerHTML=rapBilan(90-65*Math.cos((now-t0)/9000*2*Math.PI));   /* de 25° à 155° et retour */
+    requestAnimationFrame(f);
+  })(t0);
+}
+
+/* ================= pages ================= */
+const bloc=h=>'<div class="exemple-bloc fade-in"><div class="nb">Dessin en vraie grandeur</div><figure>'+h+'</figure></div>'
+  +'<button class="btn-anim fade-in" id="btnr">▶ Revoir l\'animation</button>';
+const angl=n=>'<span class="hat">'+n+'</span>';
+const dessin=(g,label)=>svg('fig',g.vb,label,sceneFig(g,etatFig(g)));
+const blocSchema=g=>'<div class="exemple-bloc fade-in"><div class="nb">Schéma à main levée</div><figure>'
+  +svg('sch',g.sch.vb,'schéma à main levée du triangle '+g.c.n.join('')+' avec ses mesures',schema(g,etatSch(g)))+'</figure></div>';
+const SCH="Faire un schéma à main levée et y placer les mesures.";
+
+const STEPS=[
+
+/* ---------- 1. pourquoi ---------- */
+{ titre:"💡 Construire un triangle avec des longueurs et des angles",
+  html:()=>`
+  <div class="pourquoi fade-in">
+    <span class="pq-lead">🤔 Pourquoi ?</span>
+    Un triangle a trois côtés et trois angles. En connaître trois, bien choisis (dont au moins une longueur),
+    peut suffire pour le construire. Savoir le faire permet de reproduire exactement un triangle
+    à partir de quelques mesures.
+  </div>
+  <p class="step-text fade-in">Dans cette capsule, nous allons voir quatre cas :</p>
+  <ul class="liste-simple fade-in">
+    <li>deux côtés et l'<span class="cle">angle compris</span> entre eux,</li>
+    <li>un côté et les <span class="cle">deux angles</span> à ses extrémités,</li>
+    <li>un <span class="cle">angle à calculer</span> d'abord,</li>
+    <li>deux côtés et un angle <span class="cle">non compris</span>, avec le compas.</li>
+  </ul>`
+},
+
+/* ---------- 2. deux côtés et l'angle compris ---------- */
+{ titre:"✏️ Deux côtés et l'angle compris",
+  html:()=>`
+  <div class="objectif fade-in">Construire le triangle ABC tel que AB = 6 cm, AC = 4 cm et ${angl('BAC')} = 50°.</div>
+  ${liste([SCH,"Tracer le segment [AB] de 6 cm.",
+           "Avec le rapporteur, tracer une demi-droite qui fait un angle de 50° avec [AB].<span class=\"note\">Le centre du rapporteur est sur A, et le zéro sur [AB].</span>",
+           "Placer le point C sur cette demi-droite, à 4 cm de A, puis tracer [BC]."])}
+  ${blocSchema(F2)}
+  ${bloc(dessin(F2,'construction du triangle ABC à la règle et au rapporteur'))}`,
+  play:jouer2
+},
+
+/* ---------- 3. un côté et deux angles ---------- */
+{ titre:"✏️ Un côté et deux angles",
+  html:()=>`
+  <div class="objectif fade-in">Construire le triangle DEF tel que DE = 6 cm, ${angl('EDF')} = 40° et ${angl('DEF')} = 65°.</div>
+  ${liste([SCH,"Tracer le segment [DE] de 6 cm.",
+           "Tracer deux demi-droites : en D à 40° de [DE], puis en E à 65° de [ED].",
+           "Placer le point F à l'intersection des deux demi-droites."])}
+  ${blocSchema(F3)}
+  ${bloc(dessin(F3,'construction du triangle DEF avec deux demi-droites'))}`,
+  play:jouer3
+},
+
+/* ---------- 4. angle à calculer ---------- */
+{ titre:"✏️ Un angle à calculer d'abord",
+  html:()=>`
+  <div class="objectif fade-in">Construire le triangle GHI tel que GH = 5 cm, ${angl('HGI')} = 70° et ${angl('GIH')} = 60°.</div>
+  ${liste([SCH,
+           "Calculer l'angle en H.<span class=\"note\">La somme des angles d'un triangle est égale à 180°.</span>",
+           "Tracer [GH], puis les demi-droites à 70° en G et à 50° en H.",
+           "Placer le point I à leur intersection."])}
+  ${blocSchema(F4)}
+  ${bloc(dessin(F4,'construction du triangle GHI après calcul de l\'angle en H'))}`,
+  play:jouer4
+},
+
+/* ---------- 5. deux côtés et un angle non compris ---------- */
+{ titre:"✏️ Deux côtés et un angle non compris",
+  html:()=>`
+  <div class="objectif fade-in">Construire le triangle KLM tel que KL = 5 cm, ${angl('LKM')} = 60° et LM = 6 cm.</div>
+  ${liste([SCH,"Tracer le segment [KL] de 5 cm, puis en K une demi-droite à 60° de [KL].",
+           "Écarter le compas de 6 cm, puis tracer un arc de cercle de centre L.<span class=\"note\">M est à 6 cm de L : il est sur cet arc.</span>",
+           "Placer le point M à l'intersection de l'arc et de la demi-droite, puis tracer [LM]."])}
+  ${blocSchema(F5)}
+  ${bloc(dessin(F5,'construction du triangle KLM au rapporteur et au compas'))}`,
+  play:jouer5
+},
+
+/* ---------- 6. bilan ---------- */
+{ titre:"🏆 Ce qu'il faut retenir",
+  html:()=>`
+  <div class="recap-list">
+    ${[
+      ['var(--primary)',"On commence toujours par tracer un <span class=\"cle\">côté dont on connaît la longueur</span>."],
+      ['var(--bleu)',"Pour tracer un angle au <span class=\"cle\">rapporteur</span> :<ul style=\"margin:4px 0 0 18px\"><li>le centre sur le sommet,</li><li>le zéro sur le côté déjà tracé.</li></ul>"
+        +'<div class="fig-zone" style="max-width:320px;margin:8px auto 0">'+svg('rapAnim',cadre([[-RR-22,-RR-22],[RR+22,14]],2),'un angle au rapporteur dont un côté tourne, avec sa mesure',rapBilan(50))+'</div>'],
+      ['var(--orange)',"S'il manque un angle au bout du côté, on le <span class=\"cle\">calcule</span> : la somme des trois angles est égale à 180°."],
+    ].map(([c,t],idx)=>`
+    <div class="recap-item fade-in" style="animation-delay:${idx*.08}s;border-left-color:${c}">
+      <div class="recap-num" style="background:${c}">${idx+1}</div>
+      <div style="flex:1">${t}</div>
+    </div>`).join('')}
+  </div>`,
+  auto:boucle
+}
+];
+
+/* ========================== MOTEUR ===================================== */
+let i=0; const N=STEPS.length;
+const card=$('card'), progressBar=$('progressBar'), stepsIndicator=$('stepsIndicator'),
+      btnPrev=$('btnPrev'), btnNext=$('btnNext'), counter=$('counter');
+function goTo(k){ i=k; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+function render(){
+  animToken++;
+  const s=STEPS[i];
+  card.innerHTML='<div class="step-title pop">'+s.titre+'</div>'+s.html();
+  if(s.auto) s.auto(animToken);
+  if(s.play){
+    $('btnr').addEventListener('click',()=>{ animToken++; s.play(animToken); });
+    s.play(animToken);
+  }
+  progressBar.style.width=(i/(N-1)*100)+'%';
+  stepsIndicator.innerHTML='';
+  for(let k=0;k<N;k++){
+    const d=document.createElement('div');
+    d.className='step-dot'+(k===i?' active':k<i?' done':'');
+    d.textContent=k<i?'✓':k+1;
+    d.addEventListener('click',()=>goTo(k));
+    stepsIndicator.appendChild(d);
+  }
+  counter.textContent='Page '+(i+1)+' / '+N;
+  btnPrev.disabled=(i===0);
+  btnNext.textContent=i===N-1?'🔁 Recommencer':'Suivant →';
+}
+btnPrev.addEventListener('click',()=>{ if(i>0) goTo(i-1); });
+btnNext.addEventListener('click',()=>{ goTo(i===N-1?0:i+1); });
+render();
+</script>
+</body>
+</html>
