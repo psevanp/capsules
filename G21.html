@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<meta name="darkreader-lock">
+<title>G21 — Transformer par symétrie</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  /* --- dominante du module Géométrie --- */
+  --primary:#16a34a;--primary2:#4ade80;--primary-clair:#dcfce7;
+  --bg:#f0fdf4;--cote:#166534;
+  /* --- palette pédagogique constante (identique aux autres modules) --- */
+  --bleu:#1a73e8;--bleu-clair:#e8f0fe;
+  --orange:#ea580c;--orange-clair:#ffedd5;
+  --vert:#16a34a;--vert-clair:#f0fdf4;
+  --violet:#7c3aed;--violet-clair:#f5f3ff;
+  --gris:#94a3b8;
+  --teal:#0d9488;--teal-clair:#f0fdfa;
+  --card:#fff;--texte:#1e293b;--border:#e2e8f0;
+  /* --- conventions de figures (identiques aux exercices WIMS du module) --- */
+  --fig-bleu:#1d4ed8;--fig-gris:#9ca3af;--fig-label:#4b5563;--fig-cod:#c4c9d1;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px 16px 40px;color:var(--texte);}
+header{display:flex;justify-content:center;margin-bottom:22px;}
+.header-row{display:flex;align-items:center;gap:14px;max-width:680px;width:100%;}
+.badge-code{display:inline-flex;align-items:center;justify-content:center;min-width:48px;height:48px;border-radius:12px;border:2.5px solid var(--primary);background:var(--primary-clair);font-family:'Baloo 2',cursive;font-size:1.3rem;font-weight:800;color:var(--primary);flex-shrink:0;}
+.tache-label{font-family:'Baloo 2',cursive;font-size:1.05rem;font-weight:800;color:var(--primary);line-height:1.3;}
+.progress-bar-wrap{width:100%;max-width:680px;background:var(--primary-clair);border-radius:99px;height:10px;margin-bottom:18px;overflow:hidden;}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--primary),var(--primary2));border-radius:99px;transition:width .5s ease;}
+.steps-indicator{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;justify-content:center;}
+.step-dot{width:34px;height:34px;border-radius:50%;background:var(--primary-clair);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;color:var(--primary2);transition:all .4s;border:2px solid transparent;cursor:pointer;user-select:none;}
+.step-dot:hover{border-color:var(--primary2);}
+.step-dot.active{background:var(--primary);color:#fff;border-color:var(--primary);transform:scale(1.15);box-shadow:0 0 0 4px var(--primary-clair);}
+.step-dot.done{background:var(--vert);color:#fff;border-color:var(--vert);}
+.card{background:var(--card);border-radius:20px;padding:26px 24px;max-width:680px;width:100%;min-height:360px;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 4px 24px rgba(22,101,52,.10);position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--primary),var(--primary2));border-radius:20px 20px 0 0;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn .4s ease both;}
+@keyframes pop{0%{transform:scale(.8);opacity:0}70%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .45s ease both;}
+.step-title{font-family:'Baloo 2',cursive;font-size:1.15rem;font-weight:800;color:var(--cote);text-align:center;line-height:1.3;}
+.step-text{font-size:.97rem;line-height:1.7;text-align:left;max-width:580px;width:100%;}
+.pourquoi{background:var(--teal-clair);border-left:4px solid var(--teal);border-radius:10px;padding:12px 15px;font-size:.92rem;font-weight:600;color:#134e4a;line-height:1.6;max-width:580px;width:100%;}
+.pq-lead{font-family:'Baloo 2',cursive;font-weight:800;color:var(--teal);}
+.info{border-radius:12px;padding:12px 16px;font-weight:600;font-size:.92rem;line-height:1.6;max-width:580px;width:100%;}
+.info.primary{background:var(--primary-clair);border-left:4px solid var(--primary);color:var(--cote);}
+.info.vert{background:var(--vert-clair);border-left:4px solid var(--vert);color:#14532d;}
+.info.bleu{background:var(--bleu-clair);border-left:4px solid var(--bleu);color:#1e3a5f;}
+.info.violet{background:var(--violet-clair);border-left:4px solid var(--violet);color:#4c1d95;}
+.info.orange{background:var(--orange-clair);border-left:4px solid var(--orange);color:#7c2d12;}
+.definition{background:#eef2ff;border-left:4px solid #4f46e5;border-radius:10px;padding:12px 16px;font-size:.92rem;font-weight:600;line-height:1.6;color:#312e81;max-width:580px;width:100%;}
+.def-lead{font-family:'Baloo 2',cursive;font-weight:800;color:#4f46e5;display:block;margin-bottom:4px;}
+.propriete{background:#f0fdfa;border-left:4px solid #0d9488;border-radius:10px;padding:12px 16px;font-size:.92rem;font-weight:600;line-height:1.6;color:#134e4a;max-width:580px;width:100%;}
+.prop-lead{font-family:'Baloo 2',cursive;font-weight:800;color:#0d9488;display:block;margin-bottom:4px;}
+.propriete .ligne{display:block;}
+.etapes{display:flex;flex-direction:column;gap:10px;max-width:580px;width:100%;text-align:left;}
+.etape{display:flex;align-items:flex-start;gap:11px;}
+.etape-num{min-width:24px;height:24px;border-radius:50%;background:var(--primary);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-family:'Baloo 2',cursive;
+  font-weight:800;font-size:.8rem;flex-shrink:0;margin-top:1px;}
+.etape-txt{flex:1;line-height:1.55;}
+.liste-simple{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;max-width:580px;width:100%;text-align:left;font-size:.97rem;line-height:1.55;}
+.duo{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;max-width:580px;width:100%;}
+.duo figure{margin:0;flex:1 1 150px;max-width:230px;}
+.exemple-bloc{border:1.5px solid #e0e7ff;background:#f8faff;border-radius:16px;padding:14px 16px 12px;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:580px;width:100%;}
+.exemple-bloc figure{margin:0;}
+.duo-blocs{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;max-width:600px;width:100%;}
+.duo-blocs .exemple-bloc{flex:1 1 240px;max-width:270px;}
+.type-label{font-family:'Baloo 2',cursive;font-weight:800;color:var(--primary);font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;align-self:flex-start;}
+.compare-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;max-width:580px;width:100%;}
+.compare-row .info{flex:1 1 240px;max-width:270px;}
+figure{text-align:center;width:100%;}
+svg{max-width:100%;height:auto;overflow:visible;}
+figcaption{font-size:.85rem;color:var(--gris);margin-top:1px;line-height:1.3;}
+.cap-lead{display:block;color:var(--texte);font-size:.85rem;}
+.cle{color:var(--cote);font-weight:700;}
+.prop-oui{color:#14532d;}
+.prop-oui::marker{color:#16a34a;}
+.prop-non{color:#7f1d1d;}
+.prop-non::marker{color:#dc2626;}
+.toujours{font-weight:800;color:#15803d;background:#dcfce7;padding:0 4px;border-radius:5px;white-space:nowrap;}
+.pas-toujours{font-weight:800;color:#b91c1c;background:#fee2e2;padding:0 4px;border-radius:5px;white-space:nowrap;}
+.mot-bleu{color:var(--fig-bleu);font-weight:700;}
+.mot-orange{color:var(--orange);font-weight:700;}
+.mot-defini{color:#4f46e5;font-weight:800;font-size:1.08em;}
+.rep{opacity:0;transition:opacity .3s ease;max-width:580px;width:100%;text-align:center;font-size:.95rem;line-height:1.7;}
+.rep.on{opacity:1;}
+.btn-complete{border:2px solid var(--teal);background:var(--teal-clair);color:var(--teal);font-family:'Baloo 2',cursive;font-size:1rem;font-weight:700;border-radius:10px;padding:10px 22px;cursor:pointer;transition:all .2s;}
+.btn-complete:hover{background:var(--teal);color:#fff;}
+.btn-complete:disabled{opacity:.45;cursor:default;}
+.btn-anim{border:2px solid var(--violet);background:var(--violet-clair);color:var(--violet);font-family:'Baloo 2',cursive;font-size:.95rem;font-weight:700;border-radius:10px;padding:9px 20px;cursor:pointer;transition:all .2s;}
+.btn-anim:hover{background:var(--violet);color:#fff;}
+.recap-list{display:flex;flex-direction:column;gap:12px;width:100%;max-width:580px;}
+.recap-item{display:flex;gap:12px;align-items:flex-start;background:#f8faff;border-radius:12px;padding:11px 16px;border-left:4px solid transparent;text-align:left;font-size:.92rem;line-height:1.55;}
+.bilan-sous{margin-top:6px;gap:3px;font-size:.92rem;}
+.recap-num{min-width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Baloo 2',cursive;font-weight:800;font-size:.9rem;color:#fff;flex-shrink:0;}
+.nav{display:flex;align-items:center;justify-content:space-between;max-width:680px;width:100%;margin-top:20px;gap:12px;}
+.btn-nav{font-family:'Baloo 2',cursive;font-weight:700;font-size:1rem;border:none;border-radius:12px;padding:11px 22px;cursor:pointer;transition:all .25s;}
+.btn-prev{background:var(--primary-clair);color:var(--primary);}
+.btn-prev:hover{background:var(--primary);color:#fff;}
+.btn-prev:disabled{opacity:.35;cursor:default;}
+.btn-next{background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;}
+.btn-next:hover{opacity:.9;}
+.step-counter{font-family:'Baloo 2',cursive;font-weight:700;color:var(--primary);font-size:.95rem;white-space:nowrap;}
+.anim-txt{width:100%;max-width:560px;display:flex;flex-direction:column;gap:4px;text-align:left;font-size:.95rem;line-height:1.55;}
+.anim-txt>div{min-height:1.55em;}
+.l-hyp{color:var(--texte);font-weight:600;}
+.l-conc{color:#15803d;font-weight:800;}
+.anim-desc{display:none;margin-top:10px;padding:10px 14px;border:2px solid var(--primary);background:var(--primary-clair);
+  border-radius:10px;color:#14532d;font-weight:800;font-size:1rem;text-align:center;min-height:auto;}
+.objectif{max-width:580px;width:100%;background:#fef3c7;border-left:4px solid #f59e0b;border-radius:8px;
+  padding:9px 14px;font-weight:800;color:#78350f;line-height:1.5;text-align:left;}
+/* ---- ajouts propres aux capsules de symétrie ---- */
+.fig-zone{display:flex;justify-content:center;width:100%;}
+.fig-zone svg{display:block;width:100%;height:auto;}
+.tr{stroke-dasharray:1;stroke-dashoffset:1;animation:dash .9s ease forwards;}
+@keyframes dash{to{stroke-dashoffset:0}}
+.ap{animation:apIn .6s ease both;}
+@keyframes apIn{from{opacity:0}to{opacity:1}}
+.legende{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;font-size:.85rem;font-weight:700;color:var(--texte);}
+.legende span{display:inline-flex;align-items:center;gap:6px;}
+.legende i{display:inline-block;width:22px;height:0;border-top:4px solid;}
+.grille-figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:580px;width:100%;}
+.grille-figs .exemple-bloc{max-width:none;padding:10px 10px 8px;gap:6px;}
+.nb{font-family:'Baloo 2',cursive;font-weight:800;font-size:1rem;color:var(--cote);min-height:1.5em;text-align:center;}
+.zone-msg{min-height:3.2em;width:100%;max-width:560px;text-align:center;font-weight:800;color:#14532d;font-size:.97rem;line-height:1.5;}
+.etape-txt b{color:var(--cote);}
+.mot-or{color:#b45309;font-weight:800;}
+.mot-bl{color:#0072b2;font-weight:800;}
+.mot-axe{color:#111827;font-weight:800;}
+.exemple-bloc figure svg{display:block;margin:0 auto;max-width:360px;width:100%;height:auto;}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-row">
+    <div class="badge-code">G21</div>
+    <div class="tache-label">Transformer une figure par symétrie axiale</div>
+  </div>
+</header>
+<div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+<div class="steps-indicator" id="stepsIndicator"></div>
+<div class="card" id="card"></div>
+<div class="nav">
+  <button class="btn-nav btn-prev" id="btnPrev">← Retour</button>
+  <span class="step-counter" id="counter"></span>
+  <button class="btn-nav btn-next" id="btnNext">Suivant →</button>
+</div>
+
+<script>
+/* ===================== OUTILS COMMUNS (capsules de symétrie) ================
+   Conventions des exercices WIMS du module Symétrie axiale :
+   figure donnée = orange, figure symétrique = bleu, axe = noir,
+   segments entre points qui se correspondent = gris pointillé,
+   points = croix, quadrillage pâle. Aucune information par la seule couleur. */
+const OR='#e87b00', ORF='rgba(232,123,0,.22)', BL='#0072b2', BLF='rgba(0,114,178,.20)';
+const AX='#111827', GR='#6b7280', GRID='#dfe3e8', TX='#334155', CODE='#0f766e';
+const GRAD=['#2563eb','#7c3aed','#c026d3','#e11d48'];
+const $=id=>document.getElementById(id);
+const f1=x=>(+x).toFixed(1);
+
+/* un segment ; o = {dash, tr (tracé animé), ap (apparition en fondu)} */
+function ln(a,b,col,w,o){
+  o=o||{};
+  return '<line x1="'+f1(a[0])+'" y1="'+f1(a[1])+'" x2="'+f1(b[0])+'" y2="'+f1(b[1])+'" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round"'
+    +(o.dash?' stroke-dasharray="'+o.dash+'"':'')
+    +(o.tr?' class="tr" pathLength="1"':'')+(o.ap?' class="ap"':'')+'/>';
+}
+/* une ligne brisée (ou un polygone fermé si ferme) */
+function pl(pts,col,w,o){
+  o=o||{};
+  const d=pts.map((p,k)=>(k?'L':'M')+f1(p[0])+','+f1(p[1])).join(' ')+(o.ferme?' Z':'');
+  return '<path d="'+d+'" fill="'+(o.fill||'none')+'" stroke="'+col+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round"'
+    +(o.dash?' stroke-dasharray="'+o.dash+'"':'')
+    +(o.tr?' class="tr" pathLength="1"':'')+(o.ap?' class="ap"':'')+'/>';
+}
+/* arc de cercle de centre C, rayon r, du angle a0 à a1 (radians, repère écran) */
+function arc(C,r,a0,a1,col,w,o){
+  o=o||{};
+  const P0=[C[0]+r*Math.cos(a0),C[1]+r*Math.sin(a0)], P1=[C[0]+r*Math.cos(a1),C[1]+r*Math.sin(a1)];
+  const grand=Math.abs(a1-a0)>Math.PI?1:0, sens=a1>a0?1:0;
+  return '<path d="M'+f1(P0[0])+','+f1(P0[1])+' A'+f1(r)+','+f1(r)+' 0 '+grand+' '+sens+' '+f1(P1[0])+','+f1(P1[1])+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round"'
+    +(o.tr?' class="tr" pathLength="1"':'')+(o.ap?' class="ap"':'')+'/>';
+}
+/* point = croix avec halo blanc */
+function croix(P,col,t){
+  t=t||3.8;
+  const d=(w,c)=>'<path d="M'+f1(P[0]-t)+','+f1(P[1]-t)+' L'+f1(P[0]+t)+','+f1(P[1]+t)+' M'+f1(P[0]-t)+','+f1(P[1]+t)+' L'+f1(P[0]+t)+','+f1(P[1]-t)+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" fill="none"/>';
+  return d(3.8,'#fff')+d(1.7,col);
+}
+/* étiquette avec halo blanc ; (dx,dy) = décalage par rapport au point */
+function tx(P,dx,dy,txt,col,size){
+  return '<text x="'+f1(P[0]+dx)+'" y="'+f1(P[1]+dy)+'" text-anchor="middle" dominant-baseline="central" font-family="Nunito,sans-serif" font-size="'+(size||13)+'" font-weight="800" fill="'+(col||TX)+'" paint-order="stroke" stroke="#fff" stroke-width="3">'+txt+'</text>';
+}
+/* petit trait de codage (égalité de longueurs) au milieu de [PQ] */
+function tick(P,Q,t,col,n){
+  n=n||1;
+  const dx=Q[0]-P[0], dy=Q[1]-P[1], L=Math.hypot(dx,dy)||1, ux=dx/L, uy=dy/L, nx=-uy, ny=ux;
+  const m=[P[0]+dx*(t===undefined?.5:t), P[1]+dy*(t===undefined?.5:t)];
+  let s='';
+  for(let k=0;k<n;k++){
+    const o=(k-(n-1)/2)*3.8;
+    s+='<line x1="'+f1(m[0]+ux*o-nx*5)+'" y1="'+f1(m[1]+uy*o-ny*5)+'" x2="'+f1(m[0]+ux*o+nx*5)+'" y2="'+f1(m[1]+uy*o+ny*5)+'" stroke="'+col+'" stroke-width="1.4"/>';
+  }
+  return s;
+}
+/* repère d'angle droit en V, côtés vers A et vers B */
+function droit(V,A,B,s,col,o){
+  o=o||{};
+  const ua=[A[0]-V[0],A[1]-V[1]], ub=[B[0]-V[0],B[1]-V[1]], la=Math.hypot(...ua)||1, lb=Math.hypot(...ub)||1;
+  const p1=[V[0]+ua[0]/la*s,V[1]+ua[1]/la*s], p3=[V[0]+ub[0]/lb*s,V[1]+ub[1]/lb*s], p2=[p1[0]+ub[0]/lb*s,p1[1]+ub[1]/lb*s];
+  return '<path d="M'+f1(p1[0])+','+f1(p1[1])+' L'+f1(p2[0])+','+f1(p2[1])+' L'+f1(p3[0])+','+f1(p3[1])+'" fill="none" stroke="'+col+'" stroke-width="1.3"'+(o.ap?' class="ap"':'')+'/>';
+}
+/* symétrique de P par rapport à la droite passant par O de vecteur directeur unitaire u */
+function sym(P,O,u){
+  const t=(P[0]-O[0])*u[0]+(P[1]-O[1])*u[1], H=[O[0]+t*u[0],O[1]+t*u[1]];
+  return [2*H[0]-P[0],2*H[1]-P[1]];
+}
+function pied(P,O,u){
+  const t=(P[0]-O[0])*u[0]+(P[1]-O[1])*u[1];
+  return [O[0]+t*u[0],O[1]+t*u[1]];
+}
+/* quadrillage : x de gx0 à gx1, y de gy0 à gy1 (unités), échelle u, origine (ox,oy) en pixels */
+function repere(ox,oy,u){
+  return {X:x=>ox+x*u, Y:y=>oy-y*u, P:(x,y)=>[ox+x*u,oy-y*u]};
+}
+function quadrillage(R,gx0,gx1,gy0,gy1){
+  let s='';
+  for(let x=gx0;x<=gx1;x++) s+=ln(R.P(x,gy0),R.P(x,gy1),GRID,1);
+  for(let y=gy0;y<=gy1;y++) s+=ln(R.P(gx0,y),R.P(gx1,y),GRID,1);
+  return s;
+}
+/* liste de consignes numérotées (révélées une à une), la dernière en fondu */
+function listeEtapes(consignes, n){
+  if(n===0) return '<p class="step-text" style="margin:0;color:var(--gris)">Clique sur « Étape suivante » pour commencer.</p>';
+  return '<div class="etapes">'+consignes.slice(0,n).map((txt,k)=>
+    '<div class="etape'+(k===n-1?' fade-in':'')+'"><div class="etape-num" style="background:'+GRAD[k%4]+'">'+(k+1)+'</div><div class="etape-txt">'+txt+'</div></div>').join('')+'</div>';
+}
+
+/* animation JS : un « jeton » par lancement ; changer de page ou relancer l'arrête proprement */
+let animToken=0;
+function pause(ms,tok){ return new Promise(res=>setTimeout(()=>res(tok===animToken),ms)); }
+function tween(ms,fn,tok){
+  return new Promise(res=>{
+    const t0=performance.now();
+    function f(now){
+      if(tok!==animToken) return res(false);
+      const u=Math.min(1,(now-t0)/ms); fn(u);
+      if(u<1) requestAnimationFrame(f); else res(true);
+    }
+    requestAnimationFrame(f);
+  });
+}
+const doux=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+
+/* =========================================================================
+   G21 — Transformer une figure par symétrie axiale (sans quadrillage).
+   « Transformer » = obtenir l'image d'une figure.
+   Les points sont repérés par (t,s) : t le long de l'axe, s la distance à
+   l'axe (s<0 : côté de départ). L'image de (t,s) est (t,-s) ; le pliage
+   remplace s par c·s, c allant de 1 (à plat) à -1 (plié).
+   Figure donnée : orange ; image : bleu ; axe (d) : noir.
+   ========================================================================= */
+
+const O=[170,135];
+function axe(deg,L){
+  const a=deg*Math.PI/180, u=[Math.cos(a),Math.sin(a)], n=[-u[1],u[0]];
+  return {u, n, L, P:(t,s)=>[O[0]+t*u[0]+s*n[0], O[1]+t*u[1]+s*n[1]]};
+}
+const svgFig=inner=>'<svg id="fig" viewBox="0 0 340 270" role="img" aria-label="figure et son axe de symétrie (d), sans quadrillage">'+inner+'</svg>';
+const dessineAxe=(R,dec)=>ln(R.P(-R.L,0),R.P(R.L,0),AX,2)+tx(R.P(R.L-12,dec||15),0,0,'(d)',AX,14);
+/* étiquette à d pixels de P, à l'opposé du point C */
+function ext(P,C,d,txt,col){
+  const dx=P[0]-C[0],dy=P[1]-C[1],L=Math.hypot(dx,dy)||1;
+  return tx(P,dx/L*d,dy/L*d,txt,col);
+}
+const centre=pts=>[pts.reduce((a,p)=>a+p[0],0)/pts.length, pts.reduce((a,p)=>a+p[1],0)/pts.length];
+/* point qui « pope » : k va de 0 à 1 avec un léger dépassement */
+function pop(P,k,h){
+  if(k<=0) return '';
+  const z=k>=1?1:1+2.7*Math.pow(k-1,3)+1.7*Math.pow(k-1,2);
+  return '<g transform="translate('+f1(P[0])+' '+f1(P[1])+') scale('+z.toFixed(3)+') translate('+f1(-P[0])+' '+f1(-P[1])+')">'+h+'</g>';
+}
+const voile=(o,h)=>o<=0?'':'<g opacity="'+o.toFixed(2)+'">'+h+'</g>';
+/* codage de longueur : 1 à 3 traits, puis une croix (4) ou un rond (5) */
+function code(P,Q,m){
+  if(m<=3) return tick(P,Q,.5,CODE,m);
+  const c=[(P[0]+Q[0])/2,(P[1]+Q[1])/2];
+  if(m===4) return '<path d="M'+f1(c[0]-4)+','+f1(c[1]-4)+' l8,8 m0,-8 l-8,8" stroke="'+CODE+'" stroke-width="1.4" fill="none"/>';
+  return '<circle cx="'+f1(c[0])+'" cy="'+f1(c[1])+'" r="3.4" fill="none" stroke="'+CODE+'" stroke-width="1.4"/>';
+}
+/* équerre : angle droit en H, un côté vers P, l'autre le long de l'axe (sens w) */
+function equerre(R,t,s,w){
+  const la=Math.max(Math.abs(s)+12,68), lb=56, g=s<0?-1:1;
+  const Q=(a,b)=>R.P(t+w*a,g*b), d=a=>a.map((p,k)=>(k?'L':'M')+f1(p[0])+','+f1(p[1])).join(' ')+' Z';
+  return '<path d="'+d([Q(0,0),Q(lb,0),Q(0,la)])+' '+d([Q(12,12),Q(lb*(1-12/la)-14,12),Q(12,la*(1-12/lb)-14)])+'" fill="rgba(148,163,184,.35)" fill-rule="evenodd" stroke="#64748b" stroke-width="1.2" stroke-linejoin="round"/>';
+}
+
+/* ---- construction de l'image d'un point ---- */
+/* état : eq équerre, li ligne pointillée, an angle droit, hi repassage en bleu,
+   sl glissement, bo opacité du segment bleu, co codages, pt point image (tous de 0 à 1) */
+const etatPt=()=>({eq:0,li:0,an:0,hi:0,sl:0,bo:1,co:0,pt:0});
+const toutFait=()=>({eq:0,li:1,an:1,hi:1,sl:1,bo:0,co:1,pt:0});
+function dessous(R,it,e){          /* équerre, ligne, angle droit, segment bleu, codages */
+  const [t,s]=it.p, P=R.P(t,s), H=R.P(t,0), Q=R.P(t,-s), w=t>0?-1:1;
+  const E=R.P(t,-s-(s<0?-22:22));
+  let h=voile(e.eq,equerre(R,t,s,w));
+  if(e.li>0) h+=ln(P,[P[0]+(E[0]-P[0])*e.li,P[1]+(E[1]-P[1])*e.li],GR,1.3,{dash:'2 4'});
+  h+=voile(e.an,droit(H,P,R.P(t+w*20,0),10,CODE));
+  if(e.hi>0){
+    const v=[(H[0]-P[0])*e.sl,(H[1]-P[1])*e.sl];
+    h+=voile(e.bo,ln([P[0]+v[0],P[1]+v[1]],[P[0]+(H[0]-P[0])*e.hi+v[0],P[1]+(H[1]-P[1])*e.hi+v[1]],BL,4));
+  }
+  h+=voile(e.co,code(P,H,it.m)+code(H,Q,it.m));
+  return h;
+}
+/* anime la construction ; pointDAbord : le point image apparaît avant les codages ; v : vitesse */
+async function construire(tok,e,maj,pointDAbord,v){
+  v=v||1;
+  const va=async(cle,de,a,ms,f)=>{ const ok=await tween(ms*v,u=>{e[cle]=de+(a-de)*(f?f(u):u); maj();},tok); return ok; };
+  const att=ms=>pause(ms*v,tok);
+  const poserPoint=()=>va('pt',0,1,450), poserCodes=()=>va('co',0,1,500);
+  return await va('eq',0,1,600) && await att(350)
+    && await va('li',0,1,1200,doux) && await att(150)
+    && await va('an',0,1,350) && await att(450)
+    && await va('eq',1,0,700) && await att(150)
+    && await va('hi',0,1,600,doux) && await att(350)
+    && await va('sl',0,1,1300,doux) && await att(350)
+    && (pointDAbord ? await poserPoint() && await att(250) && await poserCodes()
+                    : await poserCodes() && await att(250) && await poserPoint())
+    && await att(600)
+    && await va('bo',1,0,500) && await att(200);
+}
+/* pliage aller, pause sur la superposition, retour */
+async function plier(tok,st,maj){
+  if(!await pause(1000,tok)) return false;
+  st.pli=1; maj();
+  if(!await tween(2200,u=>{st.c=Math.cos(Math.PI*doux(u)); maj();},tok)) return false;
+  if(!await pause(1800,tok)) return false;
+  if(!await tween(1600,u=>{st.c=Math.cos(Math.PI*(1-doux(u))); maj();},tok)) return false;
+  st.pli=0; st.c=1; maj(); return true;
+}
+/* la moitié de feuille du côté de départ, qui se replie */
+function feuille(R,L,S,c){
+  return pl([R.P(-L,0),R.P(L,0),R.P(L,-S*c),R.P(-L,-S*c)],'#8a7a55',1.2,{ferme:true,fill:c>=0?'rgba(240,200,120,.22)':'rgba(150,170,200,.24)'});
+}
+
+/* ================= page 2 : transformer un point ================= */
+const R2=axe(-72,128), IT2={p:[8,-88],m:1};
+const etat2=()=>({c:1,pli:0,pts:[etatPt()]});
+function scene2(st){
+  const R=R2, [t,s]=IT2.p, e=st.pts[0], A=R.P(t,s), Ap=R.P(t,-s);
+  let h='';
+  if(st.pli) h+=feuille(R,115,135,st.c);
+  h+=dessineAxe(R,17)+dessous(R,IT2,e);
+  h+=pop(Ap,e.pt,croix(Ap,BL)+tx(Ap,17,-9,'A′',BL));
+  const M=R.P(t,s*st.c);
+  h+=croix(M,OR)+(st.c===1?tx(M,-15,-9,'A',OR):'');
+  return h;
+}
+async function jouer2(tok){
+  const st=etat2(), maj=()=>{ $('fig').innerHTML=scene2(st); };
+  maj();
+  if(!await pause(900,tok)) return;
+  if(!await construire(tok,st.pts[0],maj,true)) return;
+  await plier(tok,st,maj);
+}
+
+/* ================= pages 3 et 4 : transformer un polygone ================= */
+/* G = {R, pts:[[t,s]], noms, ordre : sommets à construire ; les sommets avec s=0 sont sur l'axe} */
+const G3={R:axe(-40,150), pts:[[-85,-35],[-20,-110],[60,-45]], noms:['A','B','C']};
+const G4={R:axe(8,162),   pts:[[-100,0],[-55,-95],[40,-70],[92,-32]], noms:['A','B','C','D']};
+const etatPoly=G=>({c:1,pli:0,fig:0,pts:G.pts.map(()=>etatPt())});
+function scenePoly(G,st){
+  const R=G.R, c=st.c;
+  const dep=G.pts.map(p=>R.P(p[0],p[1])), img=G.pts.map(p=>R.P(p[0],-p[1])), cd=centre(dep), ci=centre(img);
+  let h='';
+  if(st.pli) h+=feuille(R,128,125,c);
+  h+=dessineAxe(R);
+  G.pts.forEach((p,k)=>{ if(p[1]) h+=dessous(R,{p,m:k+(G.pts[0][1]?1:0)},st.pts[k]); });
+  if(st.fig>0) h+='<path d="'+img.map((p,k)=>(k?'L':'M')+f1(p[0])+','+f1(p[1])).join(' ')+' Z" fill="'+(st.fig>=1?BLF:'none')+'" stroke="'+BL+'" stroke-width="'+(c===1?2.2:4)+'" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="'+(1-st.fig).toFixed(3)+'"/>';
+  const mob=G.pts.map(p=>R.P(p[0],p[1]*c));
+  h+=pl(mob,OR,c===1?2.2:1.7,{ferme:true,fill:ORF});
+  G.pts.forEach((p,k)=>{
+    const e=st.pts[k], Q=img[k];
+    h+=croix(mob[k],OR);
+    if(p[1]){
+      h+=pop(Q,e.pt,croix(Q,BL)+(c===1?ext(Q,ci,17,G.noms[k]+'′',BL):''));
+      if(c===1) h+=ext(mob[k],cd,17,G.noms[k],OR);
+    }else{      /* sommet sur l'axe : son image est au même endroit */
+      h+=pop(Q,e.pt,croix(Q,BL));
+      if(c===1) h+=tx(mob[k],-20,-12,G.noms[k],OR)+pop(Q,e.pt,tx(Q,-18,14,G.noms[k]+'′',BL));
+    }
+  });
+  return h;
+}
+async function jouerPoly(G,tok){
+  const st=etatPoly(G), maj=()=>{ $('fig').innerHTML=scenePoly(G,st); };
+  maj();
+  if(!await pause(900,tok)) return;
+  for(let k=0;k<G.pts.length;k++) if(!G.pts[k][1]){          /* d'abord le(s) sommet(s) sur l'axe */
+    if(!await tween(600,u=>{st.pts[k].pt=u; maj();},tok)) return;
+    if(!await pause(1200,tok)) return;
+  }
+  for(let k=0;k<G.pts.length;k++) if(G.pts[k][1]){
+    if(!await construire(tok,st.pts[k],maj,false,.75)) return;
+  }
+  if(!await tween(1800,u=>{st.fig=doux(u); maj();},tok)) return;
+  await plier(tok,st,maj);
+}
+
+/* ================= page 5 : figure traversée par l'axe ================= */
+/* quadrilatère ABCD dont le côté [DA] est remplacé par un demi-disque de centre M */
+const R5=axe(-125,132);
+const V5=[[50,-45],[95,40],[-85,95],[-50,-65]], NOM5=['A','B','C','D'];
+const M5=[(V5[3][0]+V5[0][0])/2,(V5[3][1]+V5[0][1])/2];
+const RAY=Math.hypot(V5[0][0]-M5[0],V5[0][1]-M5[1]);
+const ANG0=Math.atan2(V5[0][1]-M5[1],V5[0][0]-M5[0]);
+/* les points du demi-cercle, de A à D, du côté opposé à l'axe */
+const ARC5=Array.from({length:49},(_,k)=>{ const a=ANG0-Math.PI*k/48; return [M5[0]+RAY*Math.cos(a), M5[1]+RAY*Math.sin(a)]; });
+const coupe=(P,Q)=>{ const k=P[1]/(P[1]-Q[1]); return [P[0]+(Q[0]-P[0])*k,0]; };
+const I5=coupe(V5[0],V5[1]), J5=coupe(V5[2],V5[3]);
+const etat5=()=>({c:1,ij:0,fig:0,diam:0,dop:1,m:0,fl:0,arc:0,compas:0,pts:[0,1,2,3,4].map(etatPt)});
+function compas(C,M){      /* pointe sèche en C, mine en M */
+  const r=Math.hypot(M[0]-C[0],M[1]-C[1]), L=r*.5+30, h=Math.sqrt(Math.max(L*L-r*r/4,0));
+  const ux=(M[0]-C[0])/r, uy=(M[1]-C[1])/r, S=[(C[0]+M[0])/2+uy*h,(C[1]+M[1])/2-ux*h];
+  const T=[S[0]+(S[0]-(C[0]+M[0])/2)/h*18, S[1]+(S[1]-(C[1]+M[1])/2)/h*18];
+  return ln(S,C,'#475569',3)+ln(S,M,'#475569',3)+ln(S,T,'#475569',4.5)
+    +ln([M[0]+(S[0]-M[0])*.2,M[1]+(S[1]-M[1])*.2],M,'#d97706',4.5)
+    +'<circle cx="'+f1(S[0])+'" cy="'+f1(S[1])+'" r="5.5" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>';
+}
+function scene5(st){
+  const R=R5, c=st.c, P=p=>R.P(p[0],p[1]), Q=p=>R.P(p[0],-p[1]), mob=p=>R.P(p[0],p[1]*c);
+  const dep=V5.map(P), img=V5.map(Q), cd=centre(dep), ci=centre(img);
+  const items=V5.concat([M5]).map((p,k)=>({p,m:k+1}));
+  const d=a=>a.map((p,k)=>(k?'L':'M')+f1(p[0])+','+f1(p[1])).join(' ');
+  const wb=c===1?2.2:4, wo=c===1?2.2:1.7;
+  const contour=d(V5.map(mob))+' L'+d(ARC5.slice().reverse().map(mob)).slice(1)+' Z';
+  let h='<path d="'+contour+'" fill="'+ORF+'" stroke="none"/>'+dessineAxe(R);
+  items.forEach((it,k)=>{ h+=dessous(R,it,st.pts[k]); });
+  if(st.diam>0) h+=voile(st.dop,ln(P(V5[3]),[P(V5[3])[0]+(P(V5[0])[0]-P(V5[3])[0])*st.diam, P(V5[3])[1]+(P(V5[0])[1]-P(V5[3])[1])*st.diam],'#b45309',1.2));
+  if(st.fig>0) h+='<path d="'+d(img)+'" fill="none" stroke="'+BL+'" stroke-width="'+wb+'" stroke-linejoin="round" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="'+(1-st.fig).toFixed(3)+'"/>';
+  if(st.arc>0){
+    const n=Math.max(1,Math.round(48*st.arc));
+    h+='<path d="'+d(ARC5.slice(0,n+1).map(Q))+'" fill="none" stroke="'+BL+'" stroke-width="'+wb+'" stroke-linecap="round"/>';
+    if(st.arc>=1) h+='<path d="'+d(ARC5.map(Q))+' L'+d(img).slice(1)+' Z" fill="'+BLF+'" stroke="none"/>';
+  }
+  h+='<path d="'+contour+'" fill="none" stroke="'+OR+'" stroke-width="'+wo+'" stroke-linejoin="round"/>';
+  /* points de départ et leurs images */
+  V5.forEach((p,k)=>{
+    h+=croix(mob(p),OR)+pop(Q(p),st.pts[k].pt,croix(Q(p),BL)+(c===1?ext(Q(p),ci,16,NOM5[k]+'′',BL):''));
+    if(c===1) h+=ext(mob(p),cd,16,NOM5[k],OR);
+  });
+  /* intersections avec l'axe : elles restent au même endroit */
+  [[I5,'I'],[J5,'J']].forEach(([p,nom])=>{
+    const X=P(p);
+    h+=pop(X,st.ij,croix(X,BL)+(c===1?tx(R.P(p[0]+(nom==='I'?13:-13),11),0,0,nom,AX):''));
+  });
+  h+=pop(P(M5),st.m,croix(mob(M5),OR)+(c===1?tx(mob(M5),13,4,'M',OR):''));
+  h+=pop(Q(M5),st.pts[4].pt,croix(Q(M5),BL)+(c===1?tx(Q(M5),4,-14,'M′',BL):''));
+if(st.fl>0){    const X=P(M5), de=[78,226], L=Math.hypot(X[0]-de[0],X[1]-de[1]), ux=(X[0]-de[0])/L, uy=(X[1]-de[1])/L;    const au=[X[0]-ux*10,X[1]-uy*10];            /* la pointe s'arrête juste avant la croix */    const aile=k=>[au[0]-ux*10-uy*5*k, au[1]-uy*10+ux*5*k];    h+=voile(st.fl, ln(de,au,AX,1.5)+pl([aile(1),au,aile(-1)],AX,1.5)+tx([72,239],0,0,'centre du demi-cercle',AX,13));  }
+  if(st.compas>0){
+    const k=Math.min(48,Math.round(48*st.arc));
+    h+=voile(st.compas,compas(Q(M5),Q(ARC5[k])));
+  }
+  return h;
+}
+async function jouer5(tok){
+  const st=etat5(), maj=()=>{ $('fig').innerHTML=scene5(st); };
+  const va=(cle,de,a,ms)=>tween(ms,u=>{st[cle]=de+(a-de)*doux(u); maj();},tok);
+  maj();
+  if(!await pause(900,tok)) return;
+  if(!await va('ij',0,1,700) || !await pause(1200,tok)) return;
+  for(let k=0;k<4;k++) if(!await construire(tok,st.pts[k],maj,false,.6)) return;
+  if(!await va('fig',0,1,2000) || !await pause(800,tok)) return;
+  if(!await va('diam',0,1,900) || !await pause(300,tok)) return;
+if(!await va('m',0,1,500) || !await pause(200,tok)) return;  if(!await va('fl',0,1,500) || !await pause(2000,tok)) return;     /* flèche « centre du demi-cercle » */  if(!await va('fl',1,0,700) || !await pause(300,tok)) return;
+  if(!await va('dop',1,0,700) || !await pause(300,tok)) return;   /* le diamètre s'efface */
+  if(!await construire(tok,st.pts[4],maj,true,.9)) return;
+  if(!await va('compas',0,1,700) || !await pause(600,tok)) return;
+  if(!await va('arc',0,1,2200) || !await pause(600,tok)) return;
+  if(!await va('compas',1,0,700)) return;
+  await plier(tok,st,maj);
+}
+
+/* ================= bilan ================= */
+function dessinBilan(){
+  const R=axe(-70,134);
+  /* quatre points, chacun à une distance différente de l'axe : [nom, t, s] */
+  const pts=[['A',81,-93],['B',27,-48],['C',-27,-129],['D',-81,-72]];
+  let h=ln(R.P(-R.L,0),R.P(R.L,0),AX,2)+tx(R.P(R.L-12,15),0,0,'(d)',AX,14);
+  pts.forEach(([nom,t,s],k)=>{
+    const P=R.P(t,s), H=R.P(t,0), Q=R.P(t,-s);
+    h+=ln(P,Q,GR,1,{dash:'2 5'})+'<g opacity=".85">'+code(P,H,k===3?5:k+1)+code(H,Q,k===3?5:k+1)+droit(H,P,R.P(t+20,0),8,CODE)+'</g>'
+      +croix(P,OR,3.5)+tx(P,-12,-3,nom,OR,13)+croix(Q,BL,3.5)+tx(Q,14,-2,nom+'′',BL,13);
+  });
+  return '<svg viewBox="14 -4 308 278" width="300" role="img" aria-label="quatre points A, B, C, D et leurs images par la symétrie d\'axe (d)" style="display:block;margin:6px auto 0">'+h+'</svg>';
+}
+
+const bloc=h=>'<div class="exemple-bloc fade-in"><figure style="margin:0">'+svgFig(h)+'</figure></div>'
+  +'<button class="btn-anim fade-in" id="btnr">▶ Revoir l\'animation</button>';
+
+const STEPS=[
+
+/* ---------- 0. pourquoi ---------- */
+{ titre:"💡 Transformer une figure par symétrie",
+  html:()=>`
+  <div class="pourquoi fade-in">
+    <span class="pq-lead">🤔 Pourquoi ?</span>
+    La symétrie axiale est une transformation géométrique : pour bien la comprendre, il faut savoir transformer un objet géométrique par symétrie.
+  </div>
+  <p class="step-text fade-in">Dans cette capsule, nous allons voir comment transformer :</p>
+  <ul class="liste-simple fade-in">
+    <li><span class="cle">un point</span>,</li>
+    <li><span class="cle">un triangle</span>,</li>
+    <li><span class="cle">des figures</span> qui touchent ou traversent l'axe.</li>
+  </ul>`
+},
+
+/* ---------- 1. un point ---------- */
+{ titre:"✏️ Transformer un point par symétrie axiale",
+  html:()=>`
+  <p class="step-text fade-in">Pour transformer un point, on trace une ligne perpendiculaire à l'axe qui passe par ce point, et on reporte la mesure de l'autre côté de l'axe.</p>
+  ${bloc(scene2(etat2()))}
+  <div class="definition fade-in">
+    <span class="def-lead">📘 Définition</span>
+    On dit que A′ est le <span class="mot-defini">symétrique</span> de A par rapport à la droite (d) si le segment [AA′] a son <strong>milieu</strong> sur la droite (d) et qu'il est <strong>perpendiculaire</strong> à la droite (d).
+  </div>
+  <div class="propriete fade-in">
+    <span class="prop-lead">📗 Propriété</span>
+    Dans ce cas, (d) est la <strong>médiatrice</strong> du segment [AA′].
+  </div>`,
+  play:jouer2
+},
+
+/* ---------- 2. un triangle ---------- */
+{ titre:"✏️ Transformer un triangle par symétrie axiale",
+  html:()=>`
+  <p class="step-text fade-in">Pour transformer un triangle, on transforme chacun de ses sommets puis on les relie.</p>
+  ${bloc(scenePoly(G3,etatPoly(G3)))}`,
+  play:tok=>jouerPoly(G3,tok)
+},
+
+/* ---------- 3. un sommet sur l'axe ---------- */
+{ titre:"✏️ Transformer un polygone dont l'un des sommets est sur l'axe de symétrie",
+  html:()=>`
+  <p class="step-text fade-in">Quand un sommet est sur l'axe de symétrie, il ne va pas être modifié par la transformation.</p>
+  ${bloc(scenePoly(G4,etatPoly(G4)))}`,
+  play:tok=>jouerPoly(G4,tok)
+},
+
+/* ---------- 4. figure traversée par l'axe ---------- */
+{ titre:"✏️ Transformer une figure qui est traversée par l'axe de symétrie",
+  html:()=>`
+  <p class="step-text fade-in">Quand ils sont transformés, les points d'intersection de la figure avec l'axe restent au même endroit.</p>
+  ${bloc(scene5(etat5()))}
+  <div class="info violet fade-in">Pour transformer un cercle ou un morceau de cercle, il faut transformer son <b>centre</b>.</div>`,
+  play:jouer5
+},
+
+/* ---------- 5. bilan ---------- */
+{ titre:"🏆 Ce qu'il faut retenir",
+  html:()=>`
+  <div class="recap-list">
+    ${[
+      ['var(--primary)','Quand A se transforme en A′ par la symétrie d\'axe la droite (d) :'
+        +'<ul style="margin:4px 0 4px 18px"><li>le segment [AA′] est <strong>perpendiculaire</strong> à la droite (d),</li><li>la droite (d) coupe le segment [AA′] en son <strong>milieu</strong>.</li></ul>'
+        +'→ la droite (d) est la <span class="cle">médiatrice</span> du segment [AA′].'+dessinBilan()],
+      ['var(--bleu)','Pour <span class="cle">transformer une figure</span>, on transforme chacun de ses points importants (sommets, centre du cercle…), puis on trace le contour en reliant les points obtenus.'],
+      ['var(--orange)','Les deux figures doivent se <span class="cle">superposer par pliage</span>.'],
+      ['var(--violet)','Une figure transformée par symétrie est <span class="cle">retournée</span> mais <span class="cle">pas déformée</span> :<ul style="margin:4px 0 0 18px"><li>les segments gardent la même taille,</li><li>les angles et les alignements restent les mêmes.</li></ul>'],
+    ].map(([c,t],idx)=>`
+    <div class="recap-item fade-in" style="animation-delay:${idx*.08}s;border-left-color:${c}">
+      <div class="recap-num" style="background:${c}">${idx+1}</div>
+      <div style="flex:1">${t}</div>
+    </div>`).join('')}
+  </div>`
+}
+];
+
+/* ========================== MOTEUR ===================================== */
+let i=0; const N=STEPS.length;
+const card=document.getElementById('card'),
+      progressBar=document.getElementById('progressBar'),
+      stepsIndicator=document.getElementById('stepsIndicator'),
+      btnPrev=document.getElementById('btnPrev'),
+      btnNext=document.getElementById('btnNext'),
+      counter=document.getElementById('counter');
+
+function goTo(k){ i=k; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+function render(){
+  animToken++;
+  const s=STEPS[i];
+  card.innerHTML='<div class="step-title pop">'+s.titre+'</div>'+s.html();
+  if(s.play){
+    $('btnr').addEventListener('click',()=>{ animToken++; s.play(animToken); });
+    s.play(animToken);
+  }
+
+  progressBar.style.width=(i/(N-1)*100)+'%';
+  stepsIndicator.innerHTML='';
+  for(let k=0;k<N;k++){
+    const d=document.createElement('div');
+    d.className='step-dot'+(k===i?' active':k<i?' done':'');
+    d.textContent=k<i?'✓':k+1;
+    d.addEventListener('click',()=>goTo(k));
+    stepsIndicator.appendChild(d);
+  }
+  counter.textContent='Page '+(i+1)+' / '+N;
+  btnPrev.disabled = (i===0);
+  btnNext.textContent = i===N-1 ? '🔁 Recommencer' : 'Suivant →';
+}
+btnPrev.addEventListener('click',()=>{ if(i>0) goTo(i-1); });
+btnNext.addEventListener('click',()=>{ goTo(i===N-1?0:i+1); });
+render();
+</script>
+</body>
+</html>

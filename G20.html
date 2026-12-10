@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<meta name="darkreader-lock">
+<title>G20 — Compléter par symétrie</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  /* --- dominante du module Géométrie --- */
+  --primary:#16a34a;--primary2:#4ade80;--primary-clair:#dcfce7;
+  --bg:#f0fdf4;--cote:#166534;
+  /* --- palette pédagogique constante (identique aux autres modules) --- */
+  --bleu:#1a73e8;--bleu-clair:#e8f0fe;
+  --orange:#ea580c;--orange-clair:#ffedd5;
+  --vert:#16a34a;--vert-clair:#f0fdf4;
+  --violet:#7c3aed;--violet-clair:#f5f3ff;
+  --gris:#94a3b8;
+  --teal:#0d9488;--teal-clair:#f0fdfa;
+  --card:#fff;--texte:#1e293b;--border:#e2e8f0;
+  /* --- conventions de figures (identiques aux exercices WIMS du module) --- */
+  --fig-bleu:#1d4ed8;--fig-gris:#9ca3af;--fig-label:#4b5563;--fig-cod:#c4c9d1;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px 16px 40px;color:var(--texte);}
+header{display:flex;justify-content:center;margin-bottom:22px;}
+.header-row{display:flex;align-items:center;gap:14px;max-width:680px;width:100%;}
+.badge-code{display:inline-flex;align-items:center;justify-content:center;min-width:48px;height:48px;border-radius:12px;border:2.5px solid var(--primary);background:var(--primary-clair);font-family:'Baloo 2',cursive;font-size:1.3rem;font-weight:800;color:var(--primary);flex-shrink:0;}
+.tache-label{font-family:'Baloo 2',cursive;font-size:1.05rem;font-weight:800;color:var(--primary);line-height:1.3;}
+.progress-bar-wrap{width:100%;max-width:680px;background:var(--primary-clair);border-radius:99px;height:10px;margin-bottom:18px;overflow:hidden;}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--primary),var(--primary2));border-radius:99px;transition:width .5s ease;}
+.steps-indicator{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;justify-content:center;}
+.step-dot{width:34px;height:34px;border-radius:50%;background:var(--primary-clair);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;color:var(--primary2);transition:all .4s;border:2px solid transparent;cursor:pointer;user-select:none;}
+.step-dot:hover{border-color:var(--primary2);}
+.step-dot.active{background:var(--primary);color:#fff;border-color:var(--primary);transform:scale(1.15);box-shadow:0 0 0 4px var(--primary-clair);}
+.step-dot.done{background:var(--vert);color:#fff;border-color:var(--vert);}
+.card{background:var(--card);border-radius:20px;padding:26px 24px;max-width:680px;width:100%;min-height:360px;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 4px 24px rgba(22,101,52,.10);position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--primary),var(--primary2));border-radius:20px 20px 0 0;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn .4s ease both;}
+@keyframes pop{0%{transform:scale(.8);opacity:0}70%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .45s ease both;}
+.step-title{font-family:'Baloo 2',cursive;font-size:1.15rem;font-weight:800;color:var(--cote);text-align:center;line-height:1.3;}
+.step-text{font-size:.97rem;line-height:1.7;text-align:left;max-width:580px;width:100%;}
+.pourquoi{background:var(--teal-clair);border-left:4px solid var(--teal);border-radius:10px;padding:12px 15px;font-size:.92rem;font-weight:600;color:#134e4a;line-height:1.6;max-width:580px;width:100%;}
+.pq-lead{font-family:'Baloo 2',cursive;font-weight:800;color:var(--teal);}
+.info{border-radius:12px;padding:12px 16px;font-weight:600;font-size:.92rem;line-height:1.6;max-width:580px;width:100%;}
+.info.primary{background:var(--primary-clair);border-left:4px solid var(--primary);color:var(--cote);}
+.info.vert{background:var(--vert-clair);border-left:4px solid var(--vert);color:#14532d;}
+.info.bleu{background:var(--bleu-clair);border-left:4px solid var(--bleu);color:#1e3a5f;}
+.info.violet{background:var(--violet-clair);border-left:4px solid var(--violet);color:#4c1d95;}
+.info.orange{background:var(--orange-clair);border-left:4px solid var(--orange);color:#7c2d12;}
+.definition{background:#eef2ff;border-left:4px solid #4f46e5;border-radius:10px;padding:12px 16px;font-size:.92rem;font-weight:600;line-height:1.6;color:#312e81;max-width:580px;width:100%;}
+.def-lead{font-family:'Baloo 2',cursive;font-weight:800;color:#4f46e5;display:block;margin-bottom:4px;}
+.propriete{background:#f0fdfa;border-left:4px solid #0d9488;border-radius:10px;padding:12px 16px;font-size:.92rem;font-weight:600;line-height:1.6;color:#134e4a;max-width:580px;width:100%;}
+.prop-lead{font-family:'Baloo 2',cursive;font-weight:800;color:#0d9488;display:block;margin-bottom:4px;}
+.propriete .ligne{display:block;}
+.etapes{display:flex;flex-direction:column;gap:10px;max-width:580px;width:100%;text-align:left;}
+.etape{display:flex;align-items:flex-start;gap:11px;}
+.etape-num{min-width:24px;height:24px;border-radius:50%;background:var(--primary);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-family:'Baloo 2',cursive;
+  font-weight:800;font-size:.8rem;flex-shrink:0;margin-top:1px;}
+.etape-txt{flex:1;line-height:1.55;}
+.liste-simple{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;max-width:580px;width:100%;text-align:left;font-size:.97rem;line-height:1.55;}
+.duo{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;max-width:580px;width:100%;}
+.duo figure{margin:0;flex:1 1 150px;max-width:230px;}
+.exemple-bloc{border:1.5px solid #e0e7ff;background:#f8faff;border-radius:16px;padding:14px 16px 12px;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:580px;width:100%;}
+.exemple-bloc figure{margin:0;}
+.duo-blocs{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;max-width:600px;width:100%;}
+.duo-blocs .exemple-bloc{flex:1 1 240px;max-width:270px;}
+.type-label{font-family:'Baloo 2',cursive;font-weight:800;color:var(--primary);font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;align-self:flex-start;}
+.compare-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;max-width:580px;width:100%;}
+.compare-row .info{flex:1 1 240px;max-width:270px;}
+figure{text-align:center;width:100%;}
+svg{max-width:100%;height:auto;overflow:visible;}
+figcaption{font-size:.85rem;color:var(--gris);margin-top:1px;line-height:1.3;}
+.cap-lead{display:block;color:var(--texte);font-size:.85rem;}
+.cle{color:var(--cote);font-weight:700;}
+.prop-oui{color:#14532d;}
+.prop-oui::marker{color:#16a34a;}
+.prop-non{color:#7f1d1d;}
+.prop-non::marker{color:#dc2626;}
+.toujours{font-weight:800;color:#15803d;background:#dcfce7;padding:0 4px;border-radius:5px;white-space:nowrap;}
+.pas-toujours{font-weight:800;color:#b91c1c;background:#fee2e2;padding:0 4px;border-radius:5px;white-space:nowrap;}
+.mot-bleu{color:var(--fig-bleu);font-weight:700;}
+.mot-orange{color:var(--orange);font-weight:700;}
+.mot-defini{color:#4f46e5;font-weight:800;font-size:1.08em;}
+.rep{opacity:0;transition:opacity .3s ease;max-width:580px;width:100%;text-align:center;font-size:.95rem;line-height:1.7;}
+.rep.on{opacity:1;}
+.btn-complete{border:2px solid var(--teal);background:var(--teal-clair);color:var(--teal);font-family:'Baloo 2',cursive;font-size:1rem;font-weight:700;border-radius:10px;padding:10px 22px;cursor:pointer;transition:all .2s;}
+.btn-complete:hover{background:var(--teal);color:#fff;}
+.btn-complete:disabled{opacity:.45;cursor:default;}
+.btn-anim{border:2px solid var(--violet);background:var(--violet-clair);color:var(--violet);font-family:'Baloo 2',cursive;font-size:.95rem;font-weight:700;border-radius:10px;padding:9px 20px;cursor:pointer;transition:all .2s;}
+.btn-anim:hover{background:var(--violet);color:#fff;}
+.recap-list{display:flex;flex-direction:column;gap:12px;width:100%;max-width:580px;}
+.recap-item{display:flex;gap:12px;align-items:flex-start;background:#f8faff;border-radius:12px;padding:11px 16px;border-left:4px solid transparent;text-align:left;font-size:.92rem;line-height:1.55;}
+.bilan-sous{margin-top:6px;gap:3px;font-size:.92rem;}
+.recap-num{min-width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Baloo 2',cursive;font-weight:800;font-size:.9rem;color:#fff;flex-shrink:0;}
+.nav{display:flex;align-items:center;justify-content:space-between;max-width:680px;width:100%;margin-top:20px;gap:12px;}
+.btn-nav{font-family:'Baloo 2',cursive;font-weight:700;font-size:1rem;border:none;border-radius:12px;padding:11px 22px;cursor:pointer;transition:all .25s;}
+.btn-prev{background:var(--primary-clair);color:var(--primary);}
+.btn-prev:hover{background:var(--primary);color:#fff;}
+.btn-prev:disabled{opacity:.35;cursor:default;}
+.btn-next{background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;}
+.btn-next:hover{opacity:.9;}
+.step-counter{font-family:'Baloo 2',cursive;font-weight:700;color:var(--primary);font-size:.95rem;white-space:nowrap;}
+.anim-txt{width:100%;max-width:560px;display:flex;flex-direction:column;gap:4px;text-align:left;font-size:.95rem;line-height:1.55;}
+.anim-txt>div{min-height:1.55em;}
+.l-hyp{color:var(--texte);font-weight:600;}
+.l-conc{color:#15803d;font-weight:800;}
+.anim-desc{display:none;margin-top:10px;padding:10px 14px;border:2px solid var(--primary);background:var(--primary-clair);
+  border-radius:10px;color:#14532d;font-weight:800;font-size:1rem;text-align:center;min-height:auto;}
+.objectif{max-width:580px;width:100%;background:#fef3c7;border-left:4px solid #f59e0b;border-radius:8px;
+  padding:9px 14px;font-weight:800;color:#78350f;line-height:1.5;text-align:left;}
+/* ---- ajouts propres aux capsules de symétrie ---- */
+.fig-zone{display:flex;justify-content:center;width:100%;}
+.fig-zone svg{display:block;width:100%;height:auto;}
+.tr{stroke-dasharray:1;stroke-dashoffset:1;animation:dash .9s ease forwards;}
+@keyframes dash{to{stroke-dashoffset:0}}
+.ap{animation:apIn .6s ease both;}
+@keyframes apIn{from{opacity:0}to{opacity:1}}
+.legende{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;font-size:.85rem;font-weight:700;color:var(--texte);}
+.legende span{display:inline-flex;align-items:center;gap:6px;}
+.legende i{display:inline-block;width:22px;height:0;border-top:4px solid;}
+.grille-figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:580px;width:100%;}
+.grille-figs .exemple-bloc{max-width:none;padding:10px 10px 8px;gap:6px;}
+.nb{font-family:'Baloo 2',cursive;font-weight:800;font-size:1rem;color:var(--cote);min-height:1.5em;text-align:center;}
+.zone-msg{min-height:3.2em;width:100%;max-width:560px;text-align:center;font-weight:800;color:#14532d;font-size:.97rem;line-height:1.5;}
+.etape-txt b{color:var(--cote);}
+.mot-or{color:#b45309;font-weight:800;}
+.mot-bl{color:#0072b2;font-weight:800;}
+.mot-axe{color:#111827;font-weight:800;}
+.exemple-bloc figure svg{display:block;margin:0 auto;max-width:360px;width:100%;height:auto;}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-row">
+    <div class="badge-code">G20</div>
+    <div class="tache-label">Compléter une figure par symétrie axiale</div>
+  </div>
+</header>
+<div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+<div class="steps-indicator" id="stepsIndicator"></div>
+<div class="card" id="card"></div>
+<div class="nav">
+  <button class="btn-nav btn-prev" id="btnPrev">← Retour</button>
+  <span class="step-counter" id="counter"></span>
+  <button class="btn-nav btn-next" id="btnNext">Suivant →</button>
+</div>
+
+<script>
+/* ===================== OUTILS COMMUNS (capsules de symétrie) ================
+   Conventions des exercices WIMS du module Symétrie axiale :
+   figure donnée = orange, figure symétrique = bleu, axe = noir,
+   segments entre points qui se correspondent = gris pointillé,
+   points = croix, quadrillage pâle. Aucune information par la seule couleur. */
+const OR='#e87b00', ORF='rgba(232,123,0,.22)', BL='#0072b2', BLF='rgba(0,114,178,.20)';
+const AX='#111827', GR='#6b7280', GRID='#dfe3e8', TX='#334155', CODE='#0f766e';
+const GRAD=['#2563eb','#7c3aed','#c026d3','#e11d48'];
+const $=id=>document.getElementById(id);
+const f1=x=>(+x).toFixed(1);
+
+/* un segment ; o = {dash, tr (tracé animé), ap (apparition en fondu)} */
+function ln(a,b,col,w,o){
+  o=o||{};
+  return '<line x1="'+f1(a[0])+'" y1="'+f1(a[1])+'" x2="'+f1(b[0])+'" y2="'+f1(b[1])+'" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round"'
+    +(o.dash?' stroke-dasharray="'+o.dash+'"':'')
+    +(o.tr?' class="tr" pathLength="1"':'')+(o.ap?' class="ap"':'')+'/>';
+}
+/* une ligne brisée (ou un polygone fermé si ferme) */
+function pl(pts,col,w,o){
+  o=o||{};
+  const d=pts.map((p,k)=>(k?'L':'M')+f1(p[0])+','+f1(p[1])).join(' ')+(o.ferme?' Z':'');
+  return '<path d="'+d+'" fill="'+(o.fill||'none')+'" stroke="'+col+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round"'
+    +(o.dash?' stroke-dasharray="'+o.dash+'"':'')
+    +(o.tr?' class="tr" pathLength="1"':'')+(o.ap?' class="ap"':'')+'/>';
+}
+/* arc de cercle de centre C, rayon r, du angle a0 à a1 (radians, repère écran) */
+function arc(C,r,a0,a1,col,w,o){
+  o=o||{};
+  const P0=[C[0]+r*Math.cos(a0),C[1]+r*Math.sin(a0)], P1=[C[0]+r*Math.cos(a1),C[1]+r*Math.sin(a1)];
+  const grand=Math.abs(a1-a0)>Math.PI?1:0, sens=a1>a0?1:0;
+  return '<path d="M'+f1(P0[0])+','+f1(P0[1])+' A'+f1(r)+','+f1(r)+' 0 '+grand+' '+sens+' '+f1(P1[0])+','+f1(P1[1])+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round"'
+    +(o.tr?' class="tr" pathLength="1"':'')+(o.ap?' class="ap"':'')+'/>';
+}
+/* point = croix avec halo blanc */
+function croix(P,col,t){
+  t=t||5;
+  const d=(w,c)=>'<path d="M'+f1(P[0]-t)+','+f1(P[1]-t)+' L'+f1(P[0]+t)+','+f1(P[1]+t)+' M'+f1(P[0]-t)+','+f1(P[1]+t)+' L'+f1(P[0]+t)+','+f1(P[1]-t)+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" fill="none"/>';
+  return d(5,'#fff')+d(2.2,col);
+}
+/* étiquette avec halo blanc ; (dx,dy) = décalage par rapport au point */
+function tx(P,dx,dy,txt,col,size){
+  return '<text x="'+f1(P[0]+dx)+'" y="'+f1(P[1]+dy)+'" text-anchor="middle" dominant-baseline="central" font-family="Nunito,sans-serif" font-size="'+(size||15)+'" font-weight="800" fill="'+(col||TX)+'" paint-order="stroke" stroke="#fff" stroke-width="3.5">'+txt+'</text>';
+}
+/* petit trait de codage (égalité de longueurs) au milieu de [PQ] */
+function tick(P,Q,t,col,n){
+  n=n||1;
+  const dx=Q[0]-P[0], dy=Q[1]-P[1], L=Math.hypot(dx,dy)||1, ux=dx/L, uy=dy/L, nx=-uy, ny=ux;
+  const m=[P[0]+dx*(t===undefined?.5:t), P[1]+dy*(t===undefined?.5:t)];
+  let s='';
+  for(let k=0;k<n;k++){
+    const o=(k-(n-1)/2)*4.5;
+    s+='<line x1="'+f1(m[0]+ux*o-nx*6)+'" y1="'+f1(m[1]+uy*o-ny*6)+'" x2="'+f1(m[0]+ux*o+nx*6)+'" y2="'+f1(m[1]+uy*o+ny*6)+'" stroke="'+col+'" stroke-width="2"/>';
+  }
+  return s;
+}
+/* repère d'angle droit en V, côtés vers A et vers B */
+function droit(V,A,B,s,col,o){
+  o=o||{};
+  const ua=[A[0]-V[0],A[1]-V[1]], ub=[B[0]-V[0],B[1]-V[1]], la=Math.hypot(...ua)||1, lb=Math.hypot(...ub)||1;
+  const p1=[V[0]+ua[0]/la*s,V[1]+ua[1]/la*s], p3=[V[0]+ub[0]/lb*s,V[1]+ub[1]/lb*s], p2=[p1[0]+ub[0]/lb*s,p1[1]+ub[1]/lb*s];
+  return '<path d="M'+f1(p1[0])+','+f1(p1[1])+' L'+f1(p2[0])+','+f1(p2[1])+' L'+f1(p3[0])+','+f1(p3[1])+'" fill="none" stroke="'+col+'" stroke-width="1.8"'+(o.ap?' class="ap"':'')+'/>';
+}
+/* symétrique de P par rapport à la droite passant par O de vecteur directeur unitaire u */
+function sym(P,O,u){
+  const t=(P[0]-O[0])*u[0]+(P[1]-O[1])*u[1], H=[O[0]+t*u[0],O[1]+t*u[1]];
+  return [2*H[0]-P[0],2*H[1]-P[1]];
+}
+function pied(P,O,u){
+  const t=(P[0]-O[0])*u[0]+(P[1]-O[1])*u[1];
+  return [O[0]+t*u[0],O[1]+t*u[1]];
+}
+/* quadrillage : x de gx0 à gx1, y de gy0 à gy1 (unités), échelle u, origine (ox,oy) en pixels */
+function repere(ox,oy,u){
+  return {X:x=>ox+x*u, Y:y=>oy-y*u, P:(x,y)=>[ox+x*u,oy-y*u]};
+}
+function quadrillage(R,gx0,gx1,gy0,gy1){
+  let s='';
+  for(let x=gx0;x<=gx1;x++) s+=ln(R.P(x,gy0),R.P(x,gy1),GRID,1);
+  for(let y=gy0;y<=gy1;y++) s+=ln(R.P(gx0,y),R.P(gx1,y),GRID,1);
+  return s;
+}
+/* liste de consignes numérotées (révélées une à une), la dernière en fondu */
+function listeEtapes(consignes, n){
+  if(n===0) return '<p class="step-text" style="margin:0;color:var(--gris)">Clique sur « Étape suivante » pour commencer.</p>';
+  return '<div class="etapes">'+consignes.slice(0,n).map((txt,k)=>
+    '<div class="etape'+(k===n-1?' fade-in':'')+'"><div class="etape-num" style="background:'+GRAD[k%4]+'">'+(k+1)+'</div><div class="etape-txt">'+txt+'</div></div>').join('')+'</div>';
+}
+
+/* animation JS : un « jeton » par lancement ; changer de page ou relancer l'arrête proprement */
+let animToken=0;
+function pause(ms,tok){ return new Promise(res=>setTimeout(()=>res(tok===animToken),ms)); }
+function tween(ms,fn,tok){
+  return new Promise(res=>{
+    const t0=performance.now();
+    function f(now){
+      if(tok!==animToken) return res(false);
+      const u=Math.min(1,(now-t0)/ms); fn(u);
+      if(u<1) requestAnimationFrame(f); else res(true);
+    }
+    requestAnimationFrame(f);
+  });
+}
+const doux=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+
+/* =========================================================================
+   G20 — Compléter une figure par symétrie axiale (sur quadrillage).
+   Idée directrice : le symétrique M' d'un point M est de l'autre côté de
+   l'axe, à la même distance de l'axe, sur une droite perpendiculaire à l'axe.
+   Les constructions sont vérifiées par PLIAGE (comme dans les exercices
+   WIMS du module Symétrie) : la figure orange se plie le long de l'axe et
+   doit se superposer exactement à la figure bleue.
+   Figure donnée : orange ; symétrique : bleu ; axe : noir.
+   ========================================================================= */
+
+const AXV=[0,1], AXH=[1,0], AXD=[Math.SQRT1_2,Math.SQRT1_2];
+/* point p plié : on garde la composante le long de l'axe (u, unitaire, axe passant par l'origine)
+   et on multiplie la composante perpendiculaire par c (c = 1 : à plat ; c = -1 : plié, c'est le symétrique) */
+function mf(u,p,c){
+  const t=p[0]*u[0]+p[1]*u[1], wx=p[0]-t*u[0], wy=p[1]-t*u[1];
+  return [t*u[0]+c*wx, t*u[1]+c*wy];
+}
+const pf=(R,u,p,c)=>{ const m=mf(u,p,c); return R.P(m[0],m[1]); };
+const sc=(R,p)=>R.P(p[0],p[1]);
+/* la feuille (moitié du quadrillage du côté orange) qui se replie */
+function feuille(R,u,coins,c){
+  return pl(coins.map(p=>pf(R,u,p,c)),'#8a7a55',1.2,{ferme:true,fill:c>=0?'rgba(240,200,120,.28)':'rgba(150,170,200,.30)'});
+}
+/* croix + étiquette (l'étiquette disparaît pendant le pliage) */
+function ptc(P,nom,col,dx,dy,c){ return croix(P,col)+(c===1?tx(P,dx,dy,nom,col):''); }
+/* étiquette à d pixels de P, à l'opposé du point C */
+function ext(P,C,d,txt,col){
+  const dx=P[0]-C[0],dy=P[1]-C[1],L=Math.hypot(dx,dy)||1;
+  return tx(P,dx/L*d,dy/L*d,txt,col);
+}
+const svgFig=(vb,inner)=>'<svg id="fig" viewBox="'+vb+'" role="img" aria-label="figure sur quadrillage avec son axe de symétrie">'+inner+'</svg>';
+const legende=()=>'<div class="legende"><span><i style="border-color:'+OR+'"></i>figure donnée</span><span><i style="border-color:'+BL+'"></i>figure symétrique</span><span><i style="border-color:'+AX+'"></i>axe</span></div>';
+
+/* animation de pliage : draw(c, imprime) redessine la figure ;
+   mode « imprime » : la copie bleue apparaît quand la feuille est pliée ;
+   sinon la figure bleue est déjà là et le pliage la vérifie */
+async function jouerPli(tok,draw,imprime,textes){
+  const m=$('msgPli'), set=t=>{ if(m) m.textContent=t; };
+  draw(1,!imprime); set(textes[0]);
+  if(!await pause(800,tok)) return;
+  if(!await tween(2300,u=>draw(Math.cos(Math.PI*doux(u)),!imprime),tok)) return;
+  draw(-1,true); set(textes[1]);
+  if(!await pause(2200,tok)) return;
+  if(!await tween(1500,u=>draw(Math.cos(Math.PI*(1-doux(u))),true),tok)) return;
+  draw(1,true); set(textes[2]);
+}
+/* lignes de construction ; items = [{P,E,H,Q,m,v}] en pixels (m = nombre de traits du codage de longueur,
+   v = vecteur unitaire de l'axe quand on code l'angle droit).
+   n = étape ; an = {a : progression du tracé, b : glissement de la copie du segment [P,H] vers [H,Q],
+   o : opacité de cette copie, pts : croix du symétrique visibles, codes : codages de longueur visibles} */
+function constructions(items,an,n){
+  an=an||{};
+  const a=an.a===undefined?1:an.a;
+  const codes=n>=2 && (an.b===undefined || an.codes);
+  const g=(h,neuf)=>neuf?'<g class="ap">'+h+'</g>':h;
+  let s='';
+  if(a>0) for(const it of items) s+=ln(it.P,[it.P[0]+(it.E[0]-it.P[0])*a,it.P[1]+(it.E[1]-it.P[1])*a],GR,2,{dash:'2 5'});
+  if(a===1) for(const it of items) if(it.v) s+=g(droit(it.H,it.P,[it.H[0]+it.v[0]*20,it.H[1]+it.v[1]*20],9,CODE),an.angles);
+  if(an.b!==undefined && an.b<=1) for(const it of items){
+    const vx=(it.H[0]-it.P[0])*an.b, vy=(it.H[1]-it.P[1])*an.b;
+    s+='<g opacity="'+(an.o===undefined?1:an.o)+'">'+ln([it.P[0]+vx,it.P[1]+vy],[it.H[0]+vx,it.H[1]+vy],BL,5)+'</g>';
+  }
+  if(codes) for(const it of items) s+=g(tick(it.P,it.H,.5,CODE,it.m)+tick(it.H,it.Q,.5,CODE,it.m),an.neuf);
+  return s;
+}
+/* état de départ d'une étape animée (évite un flash avant le lancement de l'animation) */
+const anInit=n=>n===1?{a:0}:n===2?{b:0,pts:false}:undefined;
+const setFig=h=>{ $('fig').innerHTML=h; };
+/* étape « tracé » : la ligne se trace, en dépassant le futur symétrique */
+async function animTrace(tok,draw){
+  draw({a:0}); if(!await pause(500,tok)) return;
+  if(!await tween(1700,u=>draw({a:doux(u)}),tok)) return;
+  draw({angles:true});
+}
+/* étape « report » : la copie du segment [point, axe] glisse de l'autre côté, les points sont placés,
+   les codages apparaissent, puis la copie bleue s'efface */
+async function animGlisse(tok,draw){
+  draw({b:0,pts:false}); if(!await pause(900,tok)) return;
+  if(!await tween(1700,u=>draw({b:doux(u),pts:false}),tok)) return;
+  draw({b:1}); if(!await pause(900,tok)) return;
+  draw({b:1,codes:true,neuf:true}); if(!await pause(1500,tok)) return;
+  if(!await tween(700,u=>draw({b:1,codes:true,o:1-u}),tok)) return;
+  draw({});
+}
+const redessine=(f)=>(c,imp)=>{ $('fig').innerHTML=f(c,imp); };
+
+/* ================= page 2 : le pliage « imprime » une figure (axe vertical) ================= */
+const PF=[[0,-3],[-3,-2],[-4,1],[-2,3],[0,2]];            /* figure donnée : une feuille ; extrémités sur l'axe */
+const PFs=PF.map(p=>[-p[0],p[1]]);
+const VB2='0 0 300 252';
+function sceneImprime(c,imp){
+  const R=repere(150,126,28), u=AXV, wb=c===1?3.2:5.5, wo=c===1?3.2:2.4;
+  let s=pl([[0,-4],[5,-4],[5,4],[0,4]].map(p=>sc(R,p)),'#8a7a55',1.2,{ferme:true,fill:'rgba(240,200,120,.16)'});   /* feuille unie */
+  s+=feuille(R,u,[[-5,-4],[0,-4],[0,4],[-5,4]],c);
+  s+=ln(R.P(0,-4.3),R.P(0,4.3),AX,3);
+  if(imp) s+=pl(PFs.map(p=>sc(R,p)),BL,wb);
+  s+=pl(PF.map(p=>pf(R,u,p,c)),OR,wo);
+  return s;
+}
+
+/* ================= page 3 : compléter une figure, axe vertical ================= */
+const P3=[[0,4],[-3,2],[-1,1],[-4,-2],[0,-1]];              /* A B C D E : A et E sur l'axe */
+const P3s=P3.map(p=>[-p[0],p[1]]);
+const VB3='0 0 300 250';
+function scene3(n,c,an){
+  const R=repere(150,154,28), u=AXV, wb=c===1?3.2:5.5, wo=c===1?3.2:2.4;
+  let s=quadrillage(R,-5,5,-3,5);
+  if(n>=4) s+=feuille(R,u,[[-5,-3],[0,-3],[0,5],[-5,5]],c);
+  s+=ln(R.P(0,-3.3),R.P(0,5.3),AX,3);
+  if(n>=1) s+=constructions([1,2,3].map(k=>({P:sc(R,P3[k]),E:R.P(5,P3[k][1]),H:R.P(0,P3[k][1]),Q:sc(R,P3s[k]),m:k===1?2:k===2?1:3})),an,n);
+  if(n>=3) s+=pl(P3s.map(p=>sc(R,p)),BL,wb,{tr:n===3});
+  if(n>=2 && !(an && an.pts===false)){
+    const noms=['','B′','C′','D′'], dec=[[0,0],[17,-9],[17,-2],[16,11]];
+    for(const k of [1,2,3]) s+=ptc(sc(R,P3s[k]),noms[k],BL,dec[k][0],dec[k][1],c);
+  }
+  s+=pl(P3.map(p=>pf(R,u,p,c)),OR,wo);
+  const noms=['A','B','C','D','E'], dec=[[-15,-4],[-15,-9],[-18,-2],[-15,11],[-15,13]];
+  for(let k=0;k<5;k++) s+=ptc(pf(R,u,P3[k],c),noms[k],OR,dec[k][0],dec[k][1],c);
+  return s;
+}
+
+/* ================= page 4 : compléter une figure, axe horizontal ================= */
+const P4=[[-4,0],[-3,3],[0,1],[2,3],[4,0]];                  /* A et E sur l'axe */
+const P4s=P4.map(p=>[p[0],-p[1]]);
+const VB4='0 0 300 252';
+function scene4(n,c,an){
+  const R=repere(150,126,28), u=AXH, wb=c===1?3.2:5.5, wo=c===1?3.2:2.4;
+  let s=quadrillage(R,-5,5,-4,4);
+  if(n>=4) s+=feuille(R,u,[[-5,0],[5,0],[5,4],[-5,4]],c);
+  s+=ln(R.P(-5.3,0),R.P(5.3,0),AX,3);
+  if(n>=1) s+=constructions([1,2,3].map(k=>({P:sc(R,P4[k]),E:R.P(P4[k][0],-4),H:R.P(P4[k][0],0),Q:sc(R,P4s[k]),m:k===2?1:2,v:[1,0]})),an,n);
+  if(n>=3) s+=pl(P4s.map(p=>sc(R,p)),BL,wb,{tr:n===3});
+  if(n>=2 && !(an && an.pts===false)){
+    const noms=['','B′','C′','D′'], dec=[[0,0],[-17,5],[17,11],[18,5]];
+    for(const k of [1,2,3]) s+=ptc(sc(R,P4s[k]),noms[k],BL,dec[k][0],dec[k][1],c);
+  }
+  s+=pl(P4.map(p=>pf(R,u,p,c)),OR,wo);
+  const noms=['A','B','C','D','E'], dec=[[-13,-12],[-15,-8],[15,-11],[15,-9],[13,-12]];
+  for(let k=0;k<5;k++) s+=ptc(pf(R,u,P4[k],c),noms[k],OR,dec[k][0],dec[k][1],c);
+  return s;
+}
+
+/* ================= page 5 : compléter une figure, axe en diagonale ================= */
+const P5=[[-3,-3],[-4,0],[-3,3],[0,2],[2,2]];                /* A et E sur l'axe */
+const P5s=P5.map(p=>[p[1],p[0]]);
+const VB5='0 0 300 300';
+function scene5(n,c,an){
+  const R=repere(150,150,26), u=AXD, wb=c===1?3.2:5.5, wo=c===1?3.2:2.4;
+  let s=quadrillage(R,-5,5,-5,5);
+  if(n>=4) s+=feuille(R,u,[[-5,-5],[-5,5],[5,5]],c);
+  s+=ln(R.P(-5.3,-5.3),R.P(5.3,5.3),AX,3);
+  if(n>=1) s+=constructions([1,2,3].map(k=>{ const p=P5[k], t=Math.min(5-p[0],p[1]+5), m=(p[0]+p[1])/2; return {P:sc(R,p),E:R.P(p[0]+t,p[1]-t),H:R.P(m,m),Q:sc(R,P5s[k]),m:k===1?2:k===2?3:1,v:[Math.SQRT1_2,-Math.SQRT1_2]}; }),an,n);
+  if(n>=3) s+=pl(P5s.map(p=>sc(R,p)),BL,wb,{tr:n===3});
+  if(n>=2 && !(an && an.pts===false)){
+    const noms=['','B′','C′','D′'], dec=[[0,0],[0,17],[15,9],[16,8]];
+    for(const k of [1,2,3]) s+=ptc(sc(R,P5s[k]),noms[k],BL,dec[k][0],dec[k][1],c);
+  }
+  s+=pl(P5.map(p=>pf(R,u,p,c)),OR,wo);
+  const noms=['A','B','C','D','E'], dec=[[-8,15],[-16,0],[-14,-10],[-3,-16],[-5,-16]];
+  for(let k=0;k<5;k++) s+=ptc(pf(R,u,P5[k],c),noms[k],OR,dec[k][0],dec[k][1],c);
+  return s;
+}
+
+/* dessin du bilan : une moitié de figure, l'axe (incliné), les lignes de construction codées et les points images */
+function dessinBilan(){
+  const t=-22*Math.PI/180, R=([x,y])=>[x*Math.cos(t)-y*Math.sin(t), x*Math.sin(t)+y*Math.cos(t)];
+  const demi=[[0,-58],[-52,-34],[-26,2],[-62,36],[0,54]];
+  let s='<svg viewBox="-86 -82 172 164" width="250" role="img" aria-label="une moitié de figure, son axe, les lignes de construction codées et les points images" style="display:block;margin:6px auto 0">';
+  s+=ln(R([0,-74]),R([0,70]),AX,2.6)+pl(demi.map(R),OR,2.6);
+  [1,2,3].forEach(k=>{
+    const [x,y]=demi[k], P=R([x,y]), H=R([0,y]), Q=R([-x,y]);
+    s+=ln(P,Q,GR,1.6,{dash:'2 4'})+tick(P,H,.5,CODE,k)+tick(H,Q,.5,CODE,k)+droit(H,P,R([0,y+20]),7,CODE)+croix(P,OR,4)+croix(Q,BL,4);
+  });
+  return s+'</svg>';
+}
+
+const msgZone='<div class="zone-msg" id="msgPli"></div>';
+
+const STEPS=[
+
+/* ---------- 0. pourquoi ---------- */
+{ titre:"💡 Compléter une figure par symétrie",
+  html:()=>`
+  <div class="pourquoi fade-in">
+    <span class="pq-lead">🤔 Pourquoi ?</span>
+    Une symétrie axiale est une transformation géométrique qui est souvent présente autour de nous.
+    Compléter une figure par symétrie permet de travailler la compréhension de cette transformation.
+  </div>
+  <p class="step-text fade-in">Compléter une figure, c'est « imprimer » sa copie de l'autre côté de l'axe, comme si on avait plié la feuille.
+  Dans cette capsule, nous allons voir :</p>
+  <ul class="liste-simple fade-in">
+    <li>comment une figure <span class="cle">s'imprime</span> de l'autre côté de l'axe quand on plie la feuille,</li>
+    <li>comment <span class="cle">compléter</span> une figure sur un quadrillage : axe vertical, horizontal, puis en diagonale,</li>
+    <li>comment <span class="cle">vérifier</span> sa construction par pliage.</li>
+  </ul>`
+},
+
+/* ---------- 1. imaginer le pliage ---------- */
+{ titre:"✏️ Compléter une figure par symétrie",
+  html:()=>`
+  <p class="step-text fade-in">Imaginer le pliage permet de trouver comment compléter la figure par symétrie.</p>
+  <div class="exemple-bloc fade-in"><figure style="margin:0">${svgFig(VB2,sceneImprime(1,false))}</figure></div>
+  <button class="btn-anim fade-in" id="btnr">▶ Plier la feuille</button>
+  <div class="info vert fade-in"><b>Compléter</b> une figure par symétrie, c'est obtenir une figure qui a un <b>axe de symétrie</b>.</div>`,
+  play:tok=>jouerPli(tok,redessine(sceneImprime),true,['','',''])
+},
+
+/* ---------- 2. figure complète, axe vertical, avec vérification ---------- */
+{ titre:"✏️ Compléter une figure : axe vertical",
+  stepwise:4, run:n=>n===1||n===2||n>=4, runLabel:"▶ Revoir l'animation",
+  html:(rev,n)=>`
+  <p class="step-text fade-in">On connaît la moitié orange de la figure. On construit la moitié bleue, puis on vérifie par pliage.</p>
+  <div class="exemple-bloc fade-in"><figure style="margin:0">${svgFig(VB3,scene3(n,1,anInit(n)))}</figure>
+    ${n>=4?msgZone:''}</div>
+  ${listeEtapes([
+    "On trace les <b>lignes de construction</b> : elles sont <b>perpendiculaires à l'axe</b>.",
+    "On <b>reporte</b> la distance de chaque point à l'axe pour placer son symétrique.",
+    "On trace la figure en reliant les points <b>dans le même ordre</b> : A, B′, C′, D′, E.",
+    "On <b>vérifie par pliage</b> : en pliant le long de l'axe, la figure orange doit se superposer exactement à la figure bleue."
+  ],n)}`,
+  init:()=>{ if([1,2,4].includes(stepIdx)){ animToken++; STEPS[2].play(animToken); } },
+  play:tok=>stepIdx===1 ? animTrace(tok,an=>setFig(scene3(1,1,an))) : stepIdx===2 ? animGlisse(tok,an=>setFig(scene3(2,1,an))) : jouerPli(tok,redessine((c)=>scene3(4,c)),false,[
+    "On plie la feuille le long de l'axe…",
+    "Les deux figures se superposent exactement : la construction est juste.",
+    "La figure orange et la figure bleue sont symétriques par rapport à l'axe."])
+},
+
+/* ---------- 3. figure complète, axe horizontal ---------- */
+{ titre:"✏️ Compléter une figure : axe horizontal",
+  stepwise:4, run:n=>n===1||n===2||n>=4, runLabel:"▶ Revoir l'animation",
+  html:(rev,n)=>`
+  <p class="step-text fade-in">Cette fois, l'axe est <strong>horizontal</strong>. On complète la figure.</p>
+  <div class="exemple-bloc fade-in"><figure style="margin:0">${svgFig(VB4,scene4(n,1,anInit(n)))}</figure>
+    ${n>=4?msgZone:''}</div>
+  ${listeEtapes([
+    "On trace les <b>lignes de construction</b> : elles sont <b>perpendiculaires à l'axe</b>.",
+    "On <b>reporte</b> la distance de chaque point à l'axe pour placer son symétrique.",
+    "On trace la figure en reliant les points <b>dans le même ordre</b> : A, B′, C′, D′, E.",
+    "On <b>vérifie par pliage</b> : en pliant le long de l'axe, la figure orange doit se superposer exactement à la figure bleue."
+  ],n)}`,
+  init:()=>{ if([1,2,4].includes(stepIdx)){ animToken++; STEPS[3].play(animToken); } },
+  play:tok=>stepIdx===1 ? animTrace(tok,an=>setFig(scene4(1,1,an))) : stepIdx===2 ? animGlisse(tok,an=>setFig(scene4(2,1,an))) : jouerPli(tok,redessine((c)=>scene4(4,c)),false,[
+    "On plie la feuille le long de l'axe…",
+    "Les deux parties se superposent exactement : la construction est juste.",
+    "La figure complétée a un axe de symétrie."])
+},
+
+/* ---------- 4. figure complète, axe en diagonale ---------- */
+{ titre:"✏️ Compléter une figure : axe en diagonale",
+  stepwise:4, run:n=>n===1||n===2||n>=4, runLabel:"▶ Revoir l'animation",
+  html:(rev,n)=>`
+  <p class="step-text fade-in">L'axe est en <strong>diagonale</strong> des carreaux. Les lignes de construction doivent rester <strong>perpendiculaires à l'axe</strong> : elles suivent <strong>l'autre diagonale</strong> des carreaux.</p>
+  <div class="exemple-bloc fade-in"><figure style="margin:0">${svgFig(VB5,scene5(n,1,anInit(n)))}</figure>
+    ${n>=4?msgZone:''}</div>
+  ${listeEtapes([
+    "On trace les <b>lignes de construction</b> : elles sont <b>perpendiculaires à l'axe</b>.",
+    "On <b>reporte</b> la distance de chaque point à l'axe pour placer son symétrique.",
+    "On trace la figure en reliant les points <b>dans le même ordre</b> : A, B′, C′, D′, E.",
+    "On <b>vérifie par pliage</b> : en pliant le long de l'axe, la figure orange doit se superposer exactement à la figure bleue."
+  ],n)}`,
+  init:()=>{ if([1,2,4].includes(stepIdx)){ animToken++; STEPS[4].play(animToken); } },
+  play:tok=>stepIdx===1 ? animTrace(tok,an=>setFig(scene5(1,1,an))) : stepIdx===2 ? animGlisse(tok,an=>setFig(scene5(2,1,an))) : jouerPli(tok,redessine((c)=>scene5(4,c)),false,[
+    "On plie la feuille le long de l'axe…",
+    "Les deux parties se superposent exactement : la construction est juste.",
+    "La figure complétée a un axe de symétrie."])
+},
+
+/* ---------- 5. bilan ---------- */
+{ titre:"🏆 Ce qu'il faut retenir",
+  html:()=>`
+  <div class="recap-list">
+    ${[
+      ['var(--primary)','<span class="cle">Compléter une figure par symétrie</span>, c\'est la terminer pour qu\'elle ait l\'<strong>axe de symétrie</strong> voulu.'],
+      ['var(--bleu)','On peut s\'aider des <span class="cle">lignes de construction</span>.'+dessinBilan()],
+      ['var(--orange)','Sur quadrillage, on peut compter les <strong>carreaux</strong> (ou les <strong>diagonales de carreaux</strong>) pour aller plus vite.'],
+      ['var(--violet)','Pour <span class="cle">vérifier</span>, on imagine un pliage le long de l\'axe : la figure doit se superposer exactement.'],
+    ].map(([c,t],idx)=>`
+    <div class="recap-item fade-in" style="animation-delay:${idx*.08}s;border-left-color:${c}">
+      <div class="recap-num" style="background:${c}">${idx+1}</div>
+      <div style="flex:1">${t}</div>
+    </div>`).join('')}
+  </div>`
+}
+
+];
+
+/* ========================== MOTEUR ===================================== */
+let i=0, revealed=false, stepIdx=0; const N=STEPS.length;
+const card=document.getElementById('card'),
+      progressBar=document.getElementById('progressBar'),
+      stepsIndicator=document.getElementById('stepsIndicator'),
+      btnPrev=document.getElementById('btnPrev'),
+      btnNext=document.getElementById('btnNext'),
+      counter=document.getElementById('counter');
+
+function goTo(k){ animToken++; i=k; revealed=false; stepIdx=0; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+function render(){
+  animToken++;
+  const s=STEPS[i];
+  card.innerHTML =
+    '<div class="step-title pop">'+s.titre+'</div>'+
+    s.html(revealed,stepIdx)+
+    (s.comp ? '<button class="btn-complete fade-in" id="btnc"'+(revealed?' disabled':'')+'>✏️ Compléter</button>' : '')+
+    (s.stepwise ? '<button class="btn-anim fade-in" id="btns">'+(stepIdx>=s.stepwise?'🔁 Revoir depuis le début':'▶ Étape suivante')+'</button>' : '')+
+    ((s.run && (s.run===true||s.run(stepIdx))) ? '<button class="btn-anim fade-in" id="btnr">'+(s.runLabel||'▶ Lancer l\'animation')+'</button>' : '');
+  const b=document.getElementById('btnc');
+  if(b) b.addEventListener('click',()=>{revealed=true;render();});
+  const bs=document.getElementById('btns');
+  if(bs) bs.addEventListener('click',()=>{ stepIdx = stepIdx>=s.stepwise ? 0 : stepIdx+1; render(); });
+  const br=document.getElementById('btnr');
+  if(br) br.addEventListener('click',()=>{ animToken++; s.play(animToken); });
+  if(s.init) s.init();
+
+  progressBar.style.width=(i/(N-1)*100)+'%';
+  stepsIndicator.innerHTML='';
+  for(let k=0;k<N;k++){
+    const d=document.createElement('div');
+    d.className='step-dot'+(k===i?' active':k<i?' done':'');
+    d.textContent=k<i?'✓':k+1;
+    d.addEventListener('click',()=>goTo(k));
+    stepsIndicator.appendChild(d);
+  }
+  counter.textContent='Page '+(i+1)+' / '+N;
+  btnPrev.disabled = (i===0);
+  btnNext.textContent = i===N-1 ? '🔁 Recommencer' : 'Suivant →';
+}
+btnPrev.addEventListener('click',()=>{ if(i>0) goTo(i-1); });
+btnNext.addEventListener('click',()=>{ goTo(i===N-1?0:i+1); });
+render();
+</script>
+</body>
+</html>
